@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -26,7 +26,9 @@ void CConfigurationDlg::DoDataExchange(CDataExchange* pDX)
 {
 	CDialog::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_EDIT1, txtFWPath);
+	DDX_Control(pDX, IDC_EDIT_LoadConfig, txtLCPath);
 	DDX_Control(pDX, IDC_PROGRESS1, FWprogress);
+	DDX_Control(pDX, IDC_PROGRESS_LoadConfig, LCprogress);
 	DDX_Control(pDX, IDC_CHECK2, m_chkBulk);
 	DDX_Control(pDX, IDC_CHECK3, ChkClaim);
 	DDX_Control(pDX, IDC_COMBO1, m_cmbProtocol);
@@ -40,6 +42,8 @@ BEGIN_MESSAGE_MAP(CConfigurationDlg, CDialog)
 	ON_BN_CLICKED(IDC_BUTTON2, &CConfigurationDlg::OnUpdateFirmware)
 	ON_BN_CLICKED(IDC_BUTTON3, &CConfigurationDlg::OnAbortFirmwareUpdate)
 	ON_BN_CLICKED(IDC_BUTTON4, &CConfigurationDlg::OnLaunchFirmware)
+	ON_BN_CLICKED(IDC_BUTTON_LoadConfigBrowse, &CConfigurationDlg::OnLoadConfigBrowse)
+	ON_BN_CLICKED(IDC_BUTTON_UploadConfig, &CConfigurationDlg::OnUploadConfig)
 	ON_WM_CTLCOLOR()
 	ON_BN_CLICKED(IDC_CHECK3, &CConfigurationDlg::OnClaimScanner)
 	ON_CBN_SELCHANGE(IDC_COMBO1, &CConfigurationDlg::OnChangeProtocol)
@@ -94,12 +98,12 @@ void CConfigurationDlg::OnUpdateFirmware()
 /***
 	Parses the XML response for the RMD events(Firmware notification events). Please refer to
 	the "Firmware Upgrade Procedure" section in the SDK Developers guide to understand the different
-	XML reponses for events: SCANNER_UF_SESS_START, SCANNER_UF_DL_START, SCANNER_UF_DL_PROGRESS,
+	XML responses for events: SCANNER_UF_SESS_START, SCANNER_UF_DL_START, SCANNER_UF_DL_PROGRESS,
 	SCANNER_UF_DL_END, SCANNER_UF_SESS_END, SCANNER_UF_STATUS.
 
 	Note: CQuickXmlParser does not care if the specified tag is non applicable - it simply returns NULL.
 ***/
-bool CConfigurationDlg::ReadFirmwareResponseEventXML(BSTR RespXml, int *nMax, int *nProgress, wstring *sStatus, wstring *csScannerID)
+bool CConfigurationDlg::ReadFirmwareConfigResponseEventXML(BSTR RespXml, int *nMax, int *nProgress, wstring *sStatus, wstring *csScannerID)
 {
 	CQuickXmlParser xml(RespXml);
 	CQuickXmlParser::TAGDATA tag[4] = {0};
@@ -131,11 +135,11 @@ void CConfigurationDlg::OnRMDEvent(short eventType, BSTR prmdData)
 	wstring sStatus		= L"";
 	wstring sScannerID	= L"";
 
-	ReadFirmwareResponseEventXML(prmdData, &nMax, &nProgress, &sStatus, &sScannerID);
+	ReadFirmwareConfigResponseEventXML(prmdData, &nMax, &nProgress, &sStatus, &sScannerID);
 
 	if(SelectedScannerID != sScannerID) return;
 
-	//Trivial download state indicator: 0 = intialized, 1 = Download Started, 2 = Download finished. 
+	//Trivial download state indicator: 0 = initialized, 1 = Download Started, 2 = Download finished. 
 	static int DownloadState = 0; 
 	
 	switch(eventType)
@@ -158,7 +162,7 @@ void CConfigurationDlg::OnRMDEvent(short eventType, BSTR prmdData)
 
 		case SCANNER_UF_DL_PROGRESS:		
 				//Blocks of data corresponding to a specific component have started downloading.
-				//When all the blocks are downloadedm, the component download is said to have completed.
+				//When all the blocks are downloaded, the component download is said to have completed.
 				//Not all blocks downloads are logged since this can fill up the log quite quickly.
 				if(DownloadState == 1)
 				{
@@ -213,6 +217,73 @@ void CConfigurationDlg::OnLaunchFirmware()
 	SC->cmdStartNewFW(SelectedScannerID,Async,&status);
 	LOG(status, "START_NEW_FIRMWARE");
 
+}
+
+//Load Configuration
+
+void CConfigurationDlg::OnLoadConfigBrowse()
+{
+	CFileDialog fOpenDlg(TRUE, L"scncfg", L"", OFN_HIDEREADONLY | OFN_FILEMUSTEXIST,
+		L"Scanner Configuration files (*.scncfg)|*.scncfg||", this);
+
+	fOpenDlg.m_pOFN->lpstrTitle = L"Load Configuration Files";
+
+	if (fOpenDlg.DoModal() == IDOK)
+	{
+		txtLCPath.SetWindowTextW(fOpenDlg.GetPathName());
+	}
+}
+
+void CConfigurationDlg::OnUploadConfig()
+{
+	CHECK_CMD0;
+
+	long status = 1;
+	CString CSFilePath;
+	wstring FilePath;
+	txtLCPath.GetWindowTextW(CSFilePath);
+	FilePath = LPCTSTR(CSFilePath);
+	SC->cmdUploadConfig(SelectedScannerID, FilePath, Async, &status);
+
+	LOG(status, "LOAD_CONFIGURATION");
+}
+
+void CConfigurationDlg::OnConfigEvent(short eventType, BSTR prmdData)
+{
+	if (eventType < CONFIG_LOAD_START || eventType > CONFIG_LOAD_END) return;
+
+	int nMax = 0;
+	int nProgress = 0;
+	wstring sStatus = L"";
+	wstring sScannerID = L"";
+
+	ReadFirmwareConfigResponseEventXML(prmdData, &nMax, &nProgress, &sStatus, &sScannerID);
+
+	if (SelectedScannerID != sScannerID) return;
+
+	switch (eventType)
+	{
+	case CONFIG_LOAD_START:
+		LCprogress.SetRange32(0, nMax); 
+		LCprogress.SetPos(0);
+		LOG(-1, "Config Event - CONFIG_LOAD_START");
+		break;
+
+	case CONFIG_LOAD_PROGRESS:
+		LCprogress.SetPos(nProgress);
+		LOG(-1, "Config Event - CONFIG_LOAD_PROGRESS");
+		Sleep(200);//Sleeps are added to obtain smooth progress bar updates 
+		break;
+
+	case CONFIG_LOAD_END:
+		int min,max;
+		LCprogress.GetRange(min, max);
+		LCprogress.SetPos(max);
+		Sleep(200);//Sleeps are added to obtain smooth progress bar updates 
+		LCprogress.SetPos(0);
+		LOG(-1, "Config Event - CONFIG_LOAD_END");
+		break;
+	}
 }
 /***
 	Initializes the  Select protocol combo box.

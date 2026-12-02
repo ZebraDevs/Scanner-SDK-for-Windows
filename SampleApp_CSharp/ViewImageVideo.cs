@@ -156,7 +156,7 @@ namespace Scanner_SDK_Sample_Application
                     int iMax = 0, iProgress = 0;
                     string strStatus = String.Empty, strScannerID = String.Empty;
 
-                    m_xml.ReadXmlString_FW(pScannerData, out iMax, out iProgress, out strStatus, out strScannerID);
+                    m_xml.ReadXmlString_FW_CL(pScannerData, out iMax, out iProgress, out strStatus, out strScannerID);
                     UpdateResults("Image Event fired - Progress " + iMax.ToString() + ":" + iProgress.ToString());
                     UpdateOutXml(pScannerData);
                 }

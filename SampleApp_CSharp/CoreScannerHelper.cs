@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using System.Xml;
+using System.Threading;
 
 namespace Scanner_SDK_Sample_Application
 {
@@ -72,7 +73,7 @@ namespace Scanner_SDK_Sample_Application
                     if (null != scnTmp)
                     {
                         if ((SCANNER_ATTACHED == eventType && sStatus.Equals("1")) ||
-                            (SCANNER_DETTACHED == eventType && sStatus.Equals("0")))
+                            (SCANNER_DETACHED == eventType && sStatus.Equals("0")))
                         {
                             int nAdd = 0;
                             if (0 == m_nTotalScanners)//when there's no scanners in the list
@@ -91,7 +92,7 @@ namespace Scanner_SDK_Sample_Application
                                     {
                                         GetRtaPublicEvents();
                                     }
-                                    else if (SCANNER_DETTACHED == eventType)
+                                    else if (SCANNER_DETACHED == eventType)
                                     {
                                         UpdateResults("Scanner Detached Event fired");
                                         scan.ClearValues();
@@ -199,7 +200,7 @@ namespace Scanner_SDK_Sample_Application
                     case SCANNER_UF_SESS_START:
                         //int nMax = 0, nProgress = 0;
                         //string csStatus = "", csScannerID = "";
-                        m_xml.ReadXmlString_FW(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
                         if (GetSelectedScannerID().Equals(strScannerID))
                         {
                             if (progressBarFWUpdate.InvokeRequired)
@@ -217,7 +218,7 @@ namespace Scanner_SDK_Sample_Application
                     case SCANNER_UF_DL_START:
                         //int nMax = 0, nProgress = 0;
                         //string csStatus = "", csScannerID = "";
-                        m_xml.ReadXmlString_FW(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
                         if (GetSelectedScannerID().Equals(strScannerID))
                         {
                             if (progressBarFWUpdate.InvokeRequired)
@@ -235,7 +236,7 @@ namespace Scanner_SDK_Sample_Application
                     case SCANNER_UF_DL_PROGRESS:
                         //int nMax = 0, nProgress = 0;
                         //string csStatus = "", csScannerID = "";
-                        m_xml.ReadXmlString_FW(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
                         if (GetSelectedScannerID().Equals(strScannerID))
                         {
                             if (progressBarFWUpdate.InvokeRequired)
@@ -251,7 +252,7 @@ namespace Scanner_SDK_Sample_Application
                     case SCANNER_UF_DL_END:
                         //int nErrorStatus = 0, nProgress = 0;
                         //string csStatus = "", csScannerID = "";
-                        m_xml.ReadXmlString_FW(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
                         if (GetSelectedScannerID().Equals(strScannerID))
                         {
                             UpdateResults("ScanRMD Event fired - SCANNER_UF_DL_END");
@@ -261,7 +262,7 @@ namespace Scanner_SDK_Sample_Application
                     case SCANNER_UF_SESS_END:
                         //int nErrorStatus = 0, nProgress = 0;
                         //string csStatus = "", csScannerID = "";
-                        m_xml.ReadXmlString_FW(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
                         if (GetSelectedScannerID().Equals(strScannerID))
                         {
                             if (progressBarFWUpdate.InvokeRequired)
@@ -280,8 +281,56 @@ namespace Scanner_SDK_Sample_Application
                     case SCANNER_UF_STATUS:
                         //int nErrorStatus = 0, nProgress = 0;
                         //string csStatus = "", csScannerID = "";
-                        m_xml.ReadXmlString_FW(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
                         UpdateResults("ScanRMD Event fired - SCANNER_UF_STATUS " + strStatus);
+                        break;
+
+                    case CONFIG_LOAD_START:
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
+                        if (GetSelectedScannerID().Equals(strScannerID))
+                        {
+                            if (progressBarConfigLoading.InvokeRequired)
+                            {
+                                progressBarConfigLoading.Invoke(new MethodInvoker(delegate
+                                {
+                                    progressBarConfigLoading.Maximum = iMax;
+                                    progressBarConfigLoading.Minimum = 0;
+                                    progressBarConfigLoading.Value = 0;
+                                }));
+                            }
+
+                            UpdateResults("ScanRMD Event fired - CONFIG_LOADING_START");
+                        }
+                        break;
+                    case CONFIG_LOAD_PROGRESS:
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iMax, out iProgress, out strStatus, out strScannerID);
+                        if (GetSelectedScannerID().Equals(strScannerID))
+                        {
+                            if (progressBarConfigLoading.InvokeRequired)
+                            {
+                                progressBarConfigLoading.Invoke(new MethodInvoker(delegate
+                                {
+                                    progressBarConfigLoading.Value = iProgress;
+                                    Thread.Sleep(200);//Sleeps are added to obtain smooth progress bar updates 
+                                }));
+                            }
+                        }
+                        break;
+                    case CONFIG_LOAD_END:
+                        m_xml.ReadXmlString_FW_CL(prmdData, out iErrorStatus, out iProgress, out strStatus, out strScannerID);
+                        if (GetSelectedScannerID().Equals(strScannerID))
+                        {
+                            if (progressBarConfigLoading.InvokeRequired)
+                            {
+                                progressBarConfigLoading.Invoke(new MethodInvoker(delegate
+                                {
+                                    Thread.Sleep(200);
+                                    progressBarConfigLoading.Value = 0 ;
+                                }));
+                            }
+
+                            UpdateResults("ScanRMD Event fired - CONFIG_LOADING_END");                            
+                        }
                         break;
                 }
             }
@@ -359,10 +408,8 @@ namespace Scanner_SDK_Sample_Application
             }
 
             InitScannersCount();
-
-            bool deviceFound = false;
             
-            if (tabCtrl.TabPages.Contains(tabSSW))
+            if (tabCtrl.TabPages.Contains(tabSSW) && !rfidScannerFound)
             {
                 if (tabCtrl.InvokeRequired)
                 {
@@ -376,12 +423,28 @@ namespace Scanner_SDK_Sample_Application
                     tabCtrl.TabPages.Remove(tabSSW);
                 }
             }
+            rfidScannerFound = false;
             for (int index = 0; index < m_nTotalScanners; index++)
             {
                 Scanner objScanner = (Scanner)m_arScanners.GetValue(index);
-                if (!deviceFound)
+                if (!rfidScannerFound)
                 {
-                    deviceFound = objScanner.MODELNO.StartsWith("DS9908");
+                    string inXml = "<inArgs>" + "<scannerID>" + objScanner.SCANNERID + "</scannerID>"
+                        + "<cmdArgs>" + "<arg-xml>" + "<attrib_list>" + ATTRIBUTE_RFID_SCANNER.ToString() + "</attrib_list>"
+                        + "</arg-xml>" + "</cmdArgs>" + "</inArgs>";
+                    string outXml = "";
+                    int status = -1;
+                    ExecCmd(RSM_ATTR_GET, ref inXml, out outXml, out status);
+                    if(status == STATUS_SUCCESS && outXml != null)
+                    {
+                        List <ScannerAttribute> rfidAttributes = GetAttributesFromOutXml(outXml);
+                        if (rfidAttributes.Count > 0 && Convert.ToInt32(rfidAttributes[0].Value) > 0)
+                        {
+                            rfidScannerFound = true;
+                        }
+                        
+                    }
+                    
                 }
 
 
@@ -418,21 +481,35 @@ namespace Scanner_SDK_Sample_Application
                 }
             }
 
-            if (deviceFound)
+            bool containsSSWTab = tabCtrl.TabPages.Contains(tabSSW);
+
+            if(containsSSWTab != rfidScannerFound)
             {
-                if (tabCtrl.InvokeRequired)
+                Action openOrCloseTab;
+                if(rfidScannerFound)
                 {
-                    tabCtrl.Invoke(new MethodInvoker(delegate
+                    openOrCloseTab = () =>
                     {
                         tabCtrl.TabPages.Add(tabSSW);
-                    }));
+                    };
                 }
                 else
                 {
-                    tabCtrl.TabPages.Add(tabSSW);
+                    openOrCloseTab = () =>
+                    {
+                        tabCtrl.TabPages.Remove(tabSSW);
+                    };
+                }
+
+                if (tabCtrl.InvokeRequired)
+                {
+                    tabCtrl.Invoke(openOrCloseTab);
+                }
+                else
+                {
+                    openOrCloseTab();
                 }
             }
-
 
             if (m_nTotalScanners > 0)
             {
@@ -588,6 +665,7 @@ namespace Scanner_SDK_Sample_Application
             grpRSM.Enabled = bEnable;
             gbAdvanced.Enabled = bEnable;
             grpFrmWrUpdate.Enabled = bEnable;
+            grpLoadConfig.Enabled = bEnable;
             grpElectricFenceCustomTone.Enabled = bEnable;
             grpCustomDecodeTone.Enabled = bEnable;
             grpMiscOther.Enabled = bEnable;

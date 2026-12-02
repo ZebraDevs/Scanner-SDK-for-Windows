@@ -18,10 +18,10 @@ namespace Scanner_SDK_Sample_Application
         public const string SCANNER_OPOS = "USBOPOS";
         public const string SCANNER_HIDKB =	"USBHIDKB";
         public const string CAMERA_UVC = "UVC_CAMERA";
-        public const string SCANNER_PRODUCE = "PRODUCE";
+        public const string SCANNER_VDI = "VDI";
 
         public const int MAX_ATTRIBUTE_COUNT = 2000;
-        public const int MAX_ATTRIBUTE_ITEMS = 5;//att-id, att-type, att-prop, att-value, att-name// ( is not used) 
+        public const int MAX_ATTRIBUTE_ITEMS = 5; // att-id, att-type, att-prop, att-value, att-name
         public const int POS_ATTR_ID = 0;
         public const int POS_ATTR_TYPE = 1;
         public const int POS_ATTR_PROPERTY = 2;
@@ -83,15 +83,16 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// 5 Diamentional string array to store data retrieved from RSM_GET_ATTR call
+        /// Two-dimensional string array to store data retrieved from RSM_GET_ATTR calls.
+        /// Dimensions: [MAX_ATTRIBUTE_COUNT, MAX_ATTRIBUTE_ITEMS].
         /// </summary>
-        public Array m_arAttributes;  //string[,] m_arAttributes;
+        public Array m_arAttributes;
         public RSMAttribute m_rsmAttribute;
         #region Private Members
         private int handle;
-        private string scannerName;// now scannerName = scannerID
-        private string scannerID;// a unique id
-        private string scannerType;//SCANNER_SNAPI, SCANNER_SSI
+        private string scannerName;
+        private string scannerID; // a unique id
+        private string scannerType; // e.g. SCANNER_SNAPI, SCANNER_SSI
         private string serialNo;
         private string modelNo;
         private string guid;
@@ -99,7 +100,7 @@ namespace Scanner_SDK_Sample_Application
         private string firmware;
         private string configname;
         private string mnfdate; //manufacture date
-        private bool claimed;//scanner is claimed by this client-app
+        private bool claimed; //scanner is claimed by this client-app
         private bool useHID; // Scanner is using HID channel for Binary Data transfer
         #endregion
 
@@ -110,18 +111,10 @@ namespace Scanner_SDK_Sample_Application
             ClearValues();
         }
 
-        //public RSMAttribute GetAttribute(int attributeID)
-        //{
-        //    RSMAttribute tempAttr;
-        //    return tempAttr;
-        //}
-        //public void SetAttribute(RSMAttribute attribute)
-        //{
-
-        //}
+        
 
         /// <summary>
-        /// Clear the public properties of the object
+        /// Clears the public properties of the Scanner object.
         /// </summary>
         public void ClearValues()
         {

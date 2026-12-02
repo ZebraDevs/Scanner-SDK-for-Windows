@@ -193,22 +193,17 @@ bool CCommonFunctions::ShowAttributes(BSTR outXml, CScannerListCtrl *pList)
 
 IXMLDOMDocument * CCommonFunctions::DomFromCOM()
 {
-	IXMLDOMDocument *pxmldoc;
-	pxmldoc = NULL;
+	IXMLDOMDocument *pxmldoc = nullptr;
 
-	CoCreateInstance(__uuidof(DOMDocument),NULL,CLSCTX_INPROC_SERVER,__uuidof(IXMLDOMDocument),(void**)&pxmldoc);
+	HRESULT hr = CoCreateInstance(__uuidof(DOMDocument), NULL, CLSCTX_INPROC_SERVER, __uuidof(IXMLDOMDocument), (void**)&pxmldoc);
+	if (FAILED(hr) || pxmldoc == nullptr)
+		return nullptr;
 
 	pxmldoc->put_async(VARIANT_FALSE);
 	pxmldoc->put_validateOnParse(VARIANT_FALSE);
 	pxmldoc->put_resolveExternals(VARIANT_FALSE);
 
 	return pxmldoc;
-
-	if ( pxmldoc )
-	{
-		pxmldoc->Release();
-	}
-	return NULL;
 }
 
 CCommonFunctions::~CCommonFunctions(void)

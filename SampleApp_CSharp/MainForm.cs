@@ -43,6 +43,7 @@ namespace Scanner_SDK_Sample_Application
         DocCapMessage m_docCapMsg = new DocCapMessage();
         byte[] m_wavFile;
         List<string> claimlist = new List<string>();
+        bool rfidScannerFound = false;
 
         public frmScannerApp()
         {
@@ -82,6 +83,8 @@ namespace Scanner_SDK_Sample_Application
             }
             catch (Exception)
             {
+                // CoreScanner COM server may not be fully registered yet on first launch;
+                // a short delay before retrying is sufficient to recover.
                 Thread.Sleep(1000);
                 m_pCoreScanner = new CoreScanner.CCoreScannerClass();
             }
@@ -118,11 +121,106 @@ namespace Scanner_SDK_Sample_Application
             tabCtrl.TabPages.Remove(tabSSW);
             tabCtrl.TabPages.Remove(tabRta);
         }
-              
+
+        private void GetVersionInfo()
+        {
+            string coreScannerVersion = "";
+            try
+            {
+                using (var clsidKey = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(@"CoreScanner.CoreScanner\CLSID"))
+                {
+                    if (clsidKey != null)
+                    {
+                        string clsid = clsidKey.GetValue(null) as string;
+                        if (!string.IsNullOrEmpty(clsid))
+                        {
+                            using (var localServerKey = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey($@"CLSID\{clsid}\LocalServer32"))
+                            {
+                                if (localServerKey != null)
+                                {
+                                    string exePath = localServerKey.GetValue(null) as string;
+                                    if (!string.IsNullOrEmpty(exePath))
+                                    {
+                                        exePath = exePath.Trim();
+
+                                        // If it starts with a quote, parse up to the matching quote (handles spaces in file paths)
+                                        if (exePath.StartsWith("\""))
+                                        {
+                                            int quoteEnd = exePath.IndexOf("\"", 1);
+                                            if (quoteEnd > 1)
+                                                exePath = exePath.Substring(1, quoteEnd - 1);
+                                        }
+
+                                        // If exePath is valid after trimming, use it;
+                                        // Otherwise, try to find the path up to .exe, even with command-line arguments.
+                                        if (!System.IO.File.Exists(exePath))
+                                        {
+                                            string[] parts = exePath.Split(' ');
+                                            string cumulative = "";
+                                            for (int i = 0; i < parts.Length; i++)
+                                            {
+                                                if (i > 0)
+                                                    cumulative += " ";
+                                                cumulative += parts[i];
+
+                                                // Only consider up to .exe
+                                                if (cumulative.EndsWith(".exe", System.StringComparison.OrdinalIgnoreCase) &&
+                                                    System.IO.File.Exists(cumulative))
+                                                {
+                                                    exePath = cumulative;
+                                                    break;
+                                                }
+                                            }
+                                        }
+
+                                        if (System.IO.File.Exists(exePath))
+                                        {
+                                            var fileInfo = System.Diagnostics.FileVersionInfo.GetVersionInfo(exePath);
+                                            coreScannerVersion = fileInfo.ProductVersion ?? fileInfo.FileVersion ?? "";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // coreScannerVersion is kept as an empty string if any error occurs.
+            }
+            string appName = "Scanner SDK C# Sample Application";
+            string version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            string arch = System.Environment.Is64BitProcess ? "x64" : "x86";
+
+            if (!string.IsNullOrEmpty(arch))
+            {
+                appName += $" ({arch})";
+            }
+            if (!string.IsNullOrEmpty(version))
+            {
+                appName += $" v{version}";
+                if (!string.IsNullOrEmpty(coreScannerVersion))
+                {
+                    appName += $" | CoreScanner v{coreScannerVersion}";
+                }
+
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(coreScannerVersion))
+                {
+                    appName += $" CoreScanner v{coreScannerVersion}";
+                }
+            }
+            this.Text = appName;
+        }
+
 
         private void frmScannerApp_Load(object sender, EventArgs e)
         {
             GetLanguageConfigInfo();
+            GetVersionInfo();
         }
         private void frmCoreScannerApp_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -818,164 +916,6 @@ namespace Scanner_SDK_Sample_Application
             }
         }
 
-
-        private void btnRegisterRTAEvents_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (dgRtaView.Rows.Count > 0)
-                {
-                    List<RtaEventDetails> rtaDataToSet = new List<RtaEventDetails>();
-                    for (int i = 0; i < dgRtaView.Rows.Count; i++)
-                    {
-                        RtaEventDetails rowBoundItem = this.dgRtaView.Rows[i].DataBoundItem as RtaEventDetails;
-
-                        if(rowBoundItem == null)
-                        {
-                            ShowNoDataAvailableToRegisterMessage();
-                            return; 
-                        }
-                        
-                        int onLimitValue = -1, offLimitValue = -1;
-
-                        if ((rowBoundItem.OnLimit == null) || (rowBoundItem.OffLimit == null)) //Validate On-Limit Off-Limit values(should not be empty)
-                        {
-                            MessageBox.Show("On-Limit or Off-Limit should not be empty" + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat , RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        //Validate user is registering by not setting (value=not-set) on-limit/ off-limit values
-                        if ((rowBoundItem.OnLimit.Equals(RtaLimitNotSet) || rowBoundItem.OffLimit.Equals(RtaLimitNotSet)) && rowBoundItem.Registered)
-                        {
-                            MessageBox.Show("On-Limit/Off-Limit should be set" + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat, RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        //Validations for Gifted Battery Percentage range limits
-                        else if (rowBoundItem.Event.Equals(GiftedBatteryPercentageAttribute))
-                        {
-                            //Validate On-Limit value
-                            if ((!rowBoundItem.OnLimit.Equals(RtaLimitNotSet)) && (!rowBoundItem.OnLimit.Equals(RtaLimitNotSupported)))
-                            {
-                                if (int.TryParse(rowBoundItem.OnLimit, out onLimitValue))
-                                {
-                                    if ((onLimitValue > RtaRangeMaxLimitGiftedBatt || onLimitValue < RtaRangeMinLimit))
-                                    {
-                                        MessageBox.Show(RtaInvalidOnLimitMessage + forText + EventPrefix + GiftedBatteryPercentageAttribute + " and " + StatPrefix + RtaStatOverMax.ToString(), RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
-                                    }
-                                }
-                                else
-                                {
-                                    MessageBox.Show(RtaInvalidOnLimitMessage + forText + EventPrefix + GiftedBatteryPercentageAttribute + " and " + StatPrefix + RtaStatOverMax.ToString(), RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-                            }
-
-                            //Validate Off-Limit value
-                            if ((!rowBoundItem.OffLimit.Equals(RtaLimitNotSet)) && (!rowBoundItem.OffLimit.Equals(RtaLimitNotSupported)))
-                            {
-                                if (int.TryParse(rowBoundItem.OffLimit, out offLimitValue))
-                                {
-                                    if ((offLimitValue > RtaRangeMaxLimitGiftedBatt || offLimitValue < RtaRangeMinLimit))
-                                    {
-                                        MessageBox.Show(RtaInvalidOffLimitMessage + forText + EventPrefix + GiftedBatteryPercentageAttribute + " and " + StatPrefix + RtaStatOverMax.ToString(), RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
-                                    }
-                                }
-                                else
-                                {
-                                    MessageBox.Show(RtaInvalidOffLimitMessage + forText + EventPrefix + GiftedBatteryPercentageAttribute + " and " + StatPrefix + RtaStatOverMax.ToString(), RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-                            }
-
-                            int currentStat = -1;
-                            //Check the validation for min and max stat for offlimit and onlimit. 
-                            if (int.TryParse(rowBoundItem.Stat, out currentStat))
-                            {
-                                if (currentStat == RtaStatOverMax) //Max value Stat
-                                {
-                                    if ((offLimitValue > 0) && (onLimitValue > 0) && (offLimitValue >= onLimitValue))
-                                    {
-                                        MessageBox.Show("Value set for Off-Limit should be less than On-Limit" + forText + EventPrefix + GiftedBatteryPercentageAttribute + " and " + StatPrefix + RtaStatOverMax.ToString(), RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
-                                    }
-                                }
-
-                                if (currentStat == RtaStatBelowMin) //Min value Stat
-                                {
-                                    if ((offLimitValue > 0) && (onLimitValue > 0) && (offLimitValue <= onLimitValue))
-                                    {
-                                        MessageBox.Show("Value set for Off-Limit should be greater than On-Limit" + forText + GiftedBatteryPercentageAttribute + " and " + StatPrefix + RtaStatBelowMin.ToString(), RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
-                                    }
-                                }
-                            }
-                        }
-                        else if ((rowBoundItem.Event.Equals(ScannerOutOfCradleAttribute)) || (rowBoundItem.Event.Equals(ScannerIdleAttribute)))
-                        {
-                            onLimitValue = -1; offLimitValue = -1;
-
-                            //Validate On-Limit value
-                            if ((!rowBoundItem.OnLimit.Equals(RtaLimitNotSet)) && (!rowBoundItem.OnLimit.Equals(RtaLimitNotSupported)))
-                            {
-                                if (int.TryParse(rowBoundItem.OnLimit, out onLimitValue))
-                                {
-                                    if ((onLimitValue > RtaRangeMaxLimitScannerOutOfCradle || onLimitValue < RtaRangeMinLimit))
-                                    {
-                                        MessageBox.Show(RtaInvalidOnLimitMessage + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat, RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
-                                    }
-                                }
-                                else
-                                {
-                                    MessageBox.Show(RtaInvalidOnLimitMessage + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat, RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-                            }
-
-                            //Validate Off-Limit value
-                            if ((!rowBoundItem.OffLimit.Equals(RtaLimitNotSet)) && (!rowBoundItem.OffLimit.Equals(RtaLimitNotSupported)))
-                            {
-                                if (int.TryParse(rowBoundItem.OffLimit, out offLimitValue))
-                                {
-                                    if ((offLimitValue > RtaRangeMaxLimitScannerOutOfCradle || offLimitValue < RtaRangeMinLimit))
-                                    {
-                                        MessageBox.Show(RtaInvalidOffLimitMessage + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat, RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
-                                    }
-                                }
-                                else
-                                {
-                                    MessageBox.Show(RtaInvalidOffLimitMessage + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat, RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-                            }
-
-                            //Validate if off limit is greater than on limit.
-                            if ((offLimitValue > 0) && (onLimitValue > 0) && (offLimitValue <= onLimitValue))
-                            {
-                                MessageBox.Show("Value set for Off-Limit should be greater than On-Limit" + forText + EventPrefix + rowBoundItem.Event + " and " + StatPrefix + rowBoundItem.Stat, RegisterRtaErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                return;
-                            }
-
-                        }
-                        if (rowBoundItem != null && rowBoundItem.Registered) rtaDataToSet.Add(rowBoundItem);
-                    }
-                    RegisterRTAEvents(rtaDataToSet);                    
-                }
-                else
-                {
-                    ShowNoDataAvailableToRegisterMessage(); 
-                }
-            }
-            catch(Exception ex)
-            {
-                MessageBox.Show(ex.ToString());
-            }
-        }
-
         private void ShowNoDataAvailableToRegisterMessage()
         {
             MessageBox.Show("No data available to register RTA Events." + Environment.NewLine + Environment.NewLine + "Retrieve Supported/Registered RTA events, select new registrations and then proceed with Registering RTA events.", "ERROR - Register RTA Events", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -1302,7 +1242,6 @@ namespace Scanner_SDK_Sample_Application
         }
 
         #endregion
-
         private void dgRtaEventResponse_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             try
@@ -1318,6 +1257,7 @@ namespace Scanner_SDK_Sample_Application
                     DataGridViewCell cell = this.dgRtaEventResponse.Rows[e.RowIndex].Cells[e.ColumnIndex];
                     if (m_xml.RtaStatType.ContainsKey(Convert.ToInt32(e.Value))) cell.ToolTipText = m_xml.RtaStatType[Convert.ToInt32(e.Value)];
                 }
+             
             }
             catch (Exception ex)
             {
@@ -1405,6 +1345,16 @@ namespace Scanner_SDK_Sample_Application
         private void cbSuspend_CheckedChanged(object sender, EventArgs e)
         {
             setSuspendState(cbSuspend.Checked);
+        }
+
+        private void btnConfigBrowse(object sender, EventArgs e)
+        {
+            PerformCLBrowseClick(sender, e);
+        }
+
+        private void btnUploadConfigClick(object sender, EventArgs e)
+        {
+            PerformConfigFileUploadClick(sender, e);
         }
     }
 }

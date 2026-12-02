@@ -72,19 +72,16 @@ namespace Scanner_SDK_Sample_Application
         }
         void OnDocCapImage(object sender, DocCapImageArgs e)
         {
-
-            //throw new Exception("The method or operation is not implemented.");
             try
             {
                 // Make a bitmap for display and to extract information from it
-                //this.m_rawData = ube.Data;
                 MemoryStream ms = new MemoryStream(e.ImgData);
                 Bitmap bm = new Bitmap(ms);
                 idcImage = bm;
                 this.pbxISO15434Image.Image = bm;
                 if (idcImage != null)
                 {
-                    btnSaveIdc.Enabled = true; ;
+                    btnSaveIdc.Enabled = true;
                 }
                 else
                 {

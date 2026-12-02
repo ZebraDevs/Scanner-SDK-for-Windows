@@ -29,7 +29,7 @@ namespace Scanner_SDK_Sample_Application
             treeView1.Nodes.Clear();
 
             XmlNode startNode = xdoc.DocumentElement.ChildNodes[0].ChildNodes[0];
-            treeView1.Nodes.Add(new TreeNode("scanners", 14, 14));
+            treeView1.Nodes.Add(new TreeNode("scanners", 0, 0));
             TreeNode tNode = new TreeNode();
             tNode = treeView1.Nodes[0];
             AddNode(startNode, tNode);
@@ -38,7 +38,6 @@ namespace Scanner_SDK_Sample_Application
         private void getModelAndIcon(XmlNodeList nodeList,ref string scanner_ID, ref string model_name, ref int index)
         {
             XmlNode xNode;
-            string prfx_mod_name;
             for (int i = 0; i <= nodeList.Count - 1; i++)
             {
                 xNode = nodeList[i];
@@ -47,72 +46,12 @@ namespace Scanner_SDK_Sample_Application
                     if ((xNode.ChildNodes.Count > 0) && (null != xNode.ChildNodes[0].Value))
                     {
                         model_name = xNode.ChildNodes[0].Value;
-                        prfx_mod_name = xNode.ChildNodes[0].Value.Substring(0, 6);
                     }
                     else
                     {
-                        prfx_mod_name = "";
                         model_name = "Unknown";
                     }
-                    switch (prfx_mod_name)
-                    {
-                        case "DS6707":
-                            index = 0;
-                            break;
-                        case "DS9808":
-                            index = 1;
-                            break;
-                        case "LS1203":
-                            index = 2;
-                            break;
-                        case "LS2208":
-                            index = 3;
-                            break;
-                        case "LS3008":
-                            index = 4;
-                            break;
-                        case "LS3408":
-                            index = 5;
-                            break;
-                        case "LS3578":
-                            index = 6;
-                            break;
-                        case "LS4208":
-                            index = 7;
-                            break;
-                        case "LS4278":
-                            index = 8;
-                            break;
-                        case "LS9203":
-                            index = 9;
-                            break;
-                        case "STB4278":
-                            index = 11;
-                            break;
-                        case "DS2278":
-                            index = 15;
-                            break;
-                        case "MP6000":
-                        case "MP6200":
-                        case "MP7000":
-                        case "MP7001":
-                            index = 16;
-                            break;
-                        case "DS9208":
-                            index = 17;
-                            break;
-                        case "MX101":
-                            index = 18;
-                            break;
-                        case "DS3608":
-                        case "DS3678":
-                            index = 19;
-                            break;
-                        default:
-                            //model_name = "Unknown";
-                            index = 12;
-                            break;
-                    }
+                    index = 1;
                 }
                 else if ("scannerID" == xNode.Name)
                 {
@@ -120,8 +59,7 @@ namespace Scanner_SDK_Sample_Application
                 }
                 else if ("scanner" == xNode.Name)
                 {
-                    if (12 == index)
-                        index = 13;
+                    index = 1;
                     return; //cradel model name follows child scanners
                     // so if it returns from here, model_name will have cradle model name  
                 }

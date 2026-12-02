@@ -70,7 +70,6 @@ namespace Scanner_SDK_Sample_Application
                     m_xml.ReadXmlString_RSMIDProperty(outXML, out lstIDProperty);
                     if (lstIDProperty.Count == 0)
                     {
-                        UpdateResults("ATTR_GET" + " - null return");
                         return;
                     }
                     foreach (DataGridViewRow selectedRow in dgvAttributes.SelectedRows)

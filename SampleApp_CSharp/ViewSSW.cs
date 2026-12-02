@@ -59,6 +59,7 @@ namespace Scanner_SDK_Sample_Application
         private const string RFID_HEX_PREFIX = "0x00 0x40";
 
         private const int ATTRIBUTE_RFID_CMD_STATUS = 35009;
+        private const int ATTRIBUTE_RFID_SCANNER = 1581;
         private const int ATTRIBUTE_RFID_DATA = 35004;
         private const int ERROR_BEEP_UIF_CODE = 73;
         private const string INCORRECT_ARGUMENT = "Incorrect arguments";

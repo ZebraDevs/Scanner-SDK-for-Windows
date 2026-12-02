@@ -91,7 +91,6 @@ namespace STC
     }
     public class ScanToConnect
     {
-        //Resolve error: refernce -> CoreScanner -> properties: Embed Interop types should be false.
         public short NoOfTypes { get; }
         private short[] scannerTypes;
         private bool[] selectedTypes;
@@ -132,14 +131,6 @@ namespace STC
             }
             return selectedTypes;
         }
-
-        ///// <summary>
-        ///// Intialize the scanner type from constants.
-        ///// </summary>
-        //private void FilterScannerList()
-        //{
-            
-        //}
         
         /// <summary>
         /// Generate the XML based on parameters
@@ -159,7 +150,7 @@ namespace STC
         }
 
         /// <summary>
-        /// Get the resgiter/unregisterIDs
+        /// Gets the comma-delimited event subscription IDs for register/unregister operations.
         /// </summary>
         /// <param name="nEvents">Number of scanner events</param>
         /// <returns>IDs</returns>
