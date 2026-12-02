@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -29,6 +29,7 @@ void CLogsDlg::DoDataExchange(CDataExchange* pDX)
 {
     CDialog::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_EDIT1, txtResultLog);
+    DDX_Control(pDX, IDC_EDIT_LoadConfig, txtResultLog);
     DDX_Control(pDX, IDC_EDIT_Logs, m_editLogs);
 }
 

@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* ©2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -23,10 +23,107 @@
 #include "ScannerCommands.h"
 #include <sstream>
 #include "RTADlg.h"
+#include <atlbase.h>
+#include <Shlwapi.h>
+#pragma comment(lib, "Shlwapi.lib")
+#pragma comment(lib, "Version.lib")
 
 #ifdef _DEBUG
 	#define new DEBUG_NEW
 #endif
+//-------------------------------------------------------------------------------------
+CString GetCoreScannerExePathFromRegistry()
+{
+	CLSID clsid;
+	HRESULT hr = CLSIDFromProgID(L"CoreScanner.CoreScanner", &clsid);
+	if (FAILED(hr)) return _T("");
+	LPOLESTR clsidStr = nullptr;
+	hr = StringFromCLSID(clsid, &clsidStr);
+	if (FAILED(hr) || !clsidStr) return _T("");
+	CString regPath;
+	regPath.Format(L"CLSID\\%s\\LocalServer32", clsidStr);
+
+	CRegKey reg;
+	CString exePath;
+	if (reg.Open(HKEY_CLASSES_ROOT, regPath, KEY_READ) == ERROR_SUCCESS)
+	{
+		wchar_t buf[MAX_PATH];
+		ULONG len = MAX_PATH;
+		if (reg.QueryStringValue(NULL, buf, &len) == ERROR_SUCCESS)
+		{
+			exePath = buf; // path to the COM EXE
+		}
+		reg.Close();
+	}
+	if (clsidStr)
+		CoTaskMemFree(clsidStr);
+
+	// Remove any command-line parameters, keep only the exe path
+	int endquote = exePath.Find('\"', 1);
+	if (exePath[0] == '\"' && endquote > 1)
+		exePath = exePath.Mid(1, endquote - 1); // remove surrounding quotes
+	else
+		exePath = exePath.SpanExcluding(_T(" ")); // up to first space
+
+	// check if file exists
+	if (!exePath.IsEmpty() && !PathFileExists(exePath))
+		exePath.Empty();
+
+	return exePath;
+}
+CString GetDllVersionString(LPCTSTR dllPath)
+{
+	CString versionStr = _T("");
+	DWORD verHandle = 0;
+	DWORD verSize = GetFileVersionInfoSize(dllPath, &verHandle);
+	if (verSize > 0)
+	{
+		std::vector<BYTE> verData(verSize);
+		if (GetFileVersionInfo(dllPath, verHandle, verSize, verData.data()))
+		{
+			VS_FIXEDFILEINFO* pFileInfo = nullptr;
+			UINT size = 0;
+			if (VerQueryValue(verData.data(), _T("\\"), (LPVOID*)&pFileInfo, &size) && pFileInfo)
+			{
+				WORD major = HIWORD(pFileInfo->dwFileVersionMS);
+				WORD minor = LOWORD(pFileInfo->dwFileVersionMS);
+				WORD build = HIWORD(pFileInfo->dwFileVersionLS);
+				WORD revision = LOWORD(pFileInfo->dwFileVersionLS);
+				versionStr.Format(_T("%d.%d.%d.%d"), major, minor, build, revision);
+			}
+		}
+	}
+	return versionStr;
+}
+//--------------------------------------------------------------------------------------
+CString GetProductVersionString()
+{
+	CString versionStr = _T("");
+	TCHAR szFileName[MAX_PATH] = { 0 };
+	if (GetModuleFileName(NULL, szFileName, MAX_PATH))
+	{
+		DWORD verHandle = 0;
+		DWORD verSize = GetFileVersionInfoSize(szFileName, &verHandle);
+		if (verSize > 0)
+		{
+			std::vector<BYTE> verData(verSize);
+			if (GetFileVersionInfo(szFileName, verHandle, verSize, verData.data()))
+			{
+				VS_FIXEDFILEINFO* pFileInfo = nullptr;
+				UINT size = 0;
+				if (VerQueryValue(verData.data(), _T("\\"), (LPVOID*)&pFileInfo, &size) && pFileInfo)
+				{
+					WORD major = HIWORD(pFileInfo->dwFileVersionMS);
+					WORD minor = LOWORD(pFileInfo->dwFileVersionMS);
+					WORD build = HIWORD(pFileInfo->dwFileVersionLS);
+					WORD revision = LOWORD(pFileInfo->dwFileVersionLS);
+					versionStr.Format(_T("%d.%d.%d.%d"), major, minor, build, revision);
+				}
+			}
+		}
+	}
+	return versionStr;
+}
 
 CScannerSDKSampleAppDlg::CScannerSDKSampleAppDlg(CWnd* pParent /*=NULL*/)
 : CDialog(CScannerSDKSampleAppDlg::IDD, pParent)
@@ -53,6 +150,7 @@ void CScannerSDKSampleAppDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX,	IDC_TAB1,		m_TabWndMgr					);
 	DDX_Control(pDX,	IDC_LIST1,		m_ScannerListControl		);
 	DDX_Control(pDX,	IDC_EDIT1,		txtStatus					);
+	DDX_Control(pDX,    IDC_EDIT_LoadConfig, txtStatus              );
 	DDX_Control(pDX,	IDC_BUTTON3,	btnDiscover					);
 	DDX_Control(pDX,	IDC_BUTTON6,	btnPullTri					);
 	DDX_Control(pDX,	IDC_BUTTON7,	btnRelTri					);
@@ -82,6 +180,50 @@ BOOL CScannerSDKSampleAppDlg::OnInitDialog()
 	SetIcon(m_hIcon, TRUE);			// Set big icon
 	SetIcon(m_hIcon, FALSE);		// Set small icon
 
+	// ------Set name of the application with architecture, product version and the service version appended-------
+	CString appName = _T("Scanner SDK C++/MFC Sample Application");
+	CString version = GetProductVersionString();
+	CString exePath = GetCoreScannerExePathFromRegistry();
+	CString serviceVersion;
+	if (!exePath.IsEmpty())
+		serviceVersion = GetDllVersionString(exePath); // DLL/EXE version function
+	else
+		serviceVersion = _T("Unknown");
+	CString arch;
+	#if defined(_M_X64) || defined(_M_AMD64)
+		arch = _T("x64");
+	#elif defined(_M_IX86)
+		arch = _T("x86");
+	#elif defined(_M_ARM64)
+		arch = _T("ARM64");
+	#else
+		arch = _T("");
+	#endif
+
+	// Append architecture if present
+	if (!arch.IsEmpty()) 
+	{
+		appName += _T(" (") + arch + _T(")");
+	}
+
+	// Append version if present
+	if (!version.IsEmpty()) 
+	{
+		appName += _T(" v") + version;
+		if (!serviceVersion.IsEmpty()) 
+		{
+			appName += _T(" | CoreScanner v") + serviceVersion;
+		}
+	}
+	else 
+	{
+		if (!serviceVersion.IsEmpty()) 
+		{
+			appName += _T(" CoreScanner v") + serviceVersion;
+		}
+	}
+	SetWindowText(appName);  // Set the window title
+	// ---------------------------------------------------------------------------------------------------------------
 	/**
 		Create the CoreScanner COM object before creating the Tab dialogs below. This is
 		necessary to ensure that any tab dialog init routines that depend on the COM object
@@ -151,7 +293,7 @@ void CScannerSDKSampleAppDlg::OnImageEvent(LPBYTE MediaBuffer, LONG BufferSize)
 void CScannerSDKSampleAppDlg::ParameterBarcodeEvent(LPBYTE MediaBuffer, LONG BufferSize)
 {
 	GetTabManager().GetTabDlg<CScanToConnectDlg>().OnParameterBarcode(MediaBuffer, BufferSize);
-	LOG(-1, "Image Event Fired");
+	LOG(-1, "Parameter Barcode Event Fired");
 }
 
 void CScannerSDKSampleAppDlg::OnBinaryDataEvent(LPBYTE MediaBuffer, LONG BufferSize, SHORT DataFormat,  BSTR* bstrScannerData)
@@ -204,7 +346,7 @@ void CScannerSDKSampleAppDlg::OnNotificationEvent(short notificationType,BSTR pS
 			LOG(-1, "Scanner Notification : Device Enabled");
 			break;
 		case DEVICE_DISABLED:
-			LOG(-1, "Scanner Notification : Divice Disabled");
+			LOG(-1, "Scanner Notification : Device Disabled");
 			break;
 		case RTA_EVENT: // Adding RTA notification support to C++ Sample Application
 			LOG(-1, "Scanner Notification : RTA Event Received");
@@ -217,7 +359,18 @@ void CScannerSDKSampleAppDlg::OnNotificationEvent(short notificationType,BSTR pS
 void CScannerSDKSampleAppDlg::OnRMD(short eventType, BSTR eventData)
 {
 	GetTabManager().GetTabDlg<CLogsDlg>().ShowOutXml(eventData);
-	GetTabManager().GetTabDlg<CConfigurationDlg>().OnRMDEvent(eventType, eventData);
+
+	// Handle Firmware Events
+	if (eventType >= SCANNER_UF_SESS_START && eventType <= SCANNER_UF_STATUS)
+	{
+		GetTabManager().GetTabDlg<CConfigurationDlg>().OnRMDEvent(eventType, eventData);
+	}
+
+	// Handle Load Configuration Events
+	if (eventType >= CONFIG_LOAD_START && eventType <= CONFIG_LOAD_END)
+	{
+		GetTabManager().GetTabDlg<CConfigurationDlg>().OnConfigEvent(eventType, eventData);
+	}
 }
 
 void CScannerSDKSampleAppDlg::OnIOResponse(short type, unsigned char data)
@@ -390,6 +543,8 @@ bool CScannerSDKSampleAppDlg::TranslateProtocolNames(SCANNER& Scanner, CString& 
 
 bool CScannerSDKSampleAppDlg::ShowScanners(BSTR outXml)
 {
+	const wchar_t* RSM_ATTR_ID_CONFIG_NAME = L"616"; // attribute ID of Config Name
+
 	CQuickXmlParser x(outXml);
 
 	CQuickXmlParser::TAGDATA tag[10] = {0};
@@ -441,10 +596,6 @@ bool CScannerSDKSampleAppDlg::ShowScanners(BSTR outXml)
 		sc.Firmware = val;
 		m_ScannerListControl.SetField( 3, val);
 
-		val = x.Translate(tag[9].Value); //Config Name
-		sc.ConfigName = val;
-		m_ScannerListControl.SetField(4, val);
-
 		val = x.Translate(tag[8].Value); //Date of manufacture
 		sc.DoM = val;
 		m_ScannerListControl.SetField( 5, val);
@@ -456,6 +607,49 @@ bool CScannerSDKSampleAppDlg::ShowScanners(BSTR outXml)
 		val = x.Translate(tag[3].Value); //GUID
 		sc.GUID = val;
 		m_ScannerListControl.SetField( 7, val); 
+
+		//---------- Config Name (updated through a seperate GET call) -------------------
+		// get the LIVE Config Name using cmdGet
+		BSTR configXml = NULL;
+		long status = 1;
+		// Call cmdGet with the specific attribute ID for Config Name
+		if (m_ScannerCommands && m_ScannerCommands->cmdGet(std::to_wstring(sc.ID), RSM_ATTR_ID_CONFIG_NAME, &configXml, 0, &status) == S_OK && configXml)
+		{
+			CQuickXmlParser configParser(configXml);
+			CQuickXmlParser::TAGDATA configTag[1] = { 0 };
+			configTag[0].Tag.Name = L"value";
+			configParser.Configure(configTag, 1);
+
+			// Parse the XML to find the first occurrence of the configured tag.
+			configParser.Parse(0);
+
+			// Translate the found value.
+			wchar_t* configValueStr = configParser.Translate(configTag[0].Value);
+
+			if (configValueStr != NULL)
+			{
+				sc.ConfigName = configValueStr;
+				m_ScannerListControl.SetField(4, configValueStr);
+			}
+			else
+			{
+				// This code runs ONLY if configValueStr is NULL.
+				sc.ConfigName = L"";
+				m_ScannerListControl.SetField(4, L"");
+				LOG(-1,"A valid Config Name is unavailable.");
+			}
+
+			SysFreeString(configXml);
+		}
+		else
+		{
+			// If cmdGet fails, fall back to the Config name from discovery
+			val = x.Translate(tag[9].Value); // Directly query the tag name
+			sc.ConfigName = val;
+			m_ScannerListControl.SetField(4, val);
+			LOG(-1, "Config Name update failed.");
+		}
+		//---------------------------------------------------------------------------------
 		m_ScannerMap[sc.ID] = sc;
 		
 		if(p == 0) break;
@@ -561,7 +755,7 @@ bool CScannerSDKSampleAppDlg::AddScannersOnPnP(BSTR outXml)
 
 bool CScannerSDKSampleAppDlg::QueryRsmValues(std::wstring ScannerID, RsmMap &RsmValueMap)
 {
-	//Create a comma serperated list of attribute IDs
+	//Create a comma separated list of attribute IDs
 	std::wstringstream sAttribList;
 	POSITION startpos = RsmValueMap.GetStartPosition();
 	POSITION pos = startpos;
@@ -640,7 +834,7 @@ bool CScannerSDKSampleAppDlg::RemoveScannerOnPnP(BSTR outXml)
 				break;
 			}
 		}
-		if(p == 0) break;
+		if (p == 0) break;
 		x.ClearValues(tag);
 	}
 
@@ -648,44 +842,8 @@ bool CScannerSDKSampleAppDlg::RemoveScannerOnPnP(BSTR outXml)
 	SynchScannerCombo();
 	return true;
 }
-/*
-bool CScannerSDKSampleAppDlg::RemoveScannerOnPnP(BSTR outXml)
-{
-	CQuickXmlParser x(outXml);
-	CQuickXmlParser::TAGDATA tag[1] = {0};
 
-	tag[0].Tag.Name = L"scannerID";
 
-	x.Configure(tag, 1);
-	CQuickXmlParser::xptr p = 0;
-
-	wchar_t *val = 0;
-	while(1)
-	{
-		p = x.Parse(p);
-		SCANNER sc;
-
-		int ScannerID = _ttoi(x.Translate(tag[0].Value));
-		int ID;
-		POSITION pos = m_ScannerMap.GetStartPosition();
-		while(pos != NULL)
-		{
-			m_ScannerMap.GetNextAssoc(pos, ID, sc);
-			if(sc.ID == ScannerID)
-			{
-				m_ScannerMap.RemoveKey(ID);
-				break;
-			}
-		}
-		if(p == 0) break;
-		x.ClearValues(tag);
-	}
-
-	RefreshScannerList();
-	SynchScannerCombo();
-	return true;
-}
-*/
 void CScannerSDKSampleAppDlg::SynchScannerCombo()
 {
 	cmbScanner.ResetContent();
@@ -959,6 +1117,7 @@ HBRUSH CScannerSDKSampleAppDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 	}
 
 	SetLabelBkg(pDC, pWnd, IDC_EDIT1);
+	SetLabelBkg(pDC, pWnd, IDC_EDIT_LoadConfig);
 	SetLabelBkg(pDC, pWnd, IDC_EDIT2);
 	SetLabelBkg(pDC, pWnd, IDC_STATIC);
 

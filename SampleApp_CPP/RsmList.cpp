@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -71,6 +71,21 @@ BOOL CRsmListCtrl::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
 	StopEdit();
 	return CScannerListCtrl::OnMouseWheel(nFlags, zDelta, pt);
+}
+
+void CRsmListCtrl::CommitEdit()
+{
+	// Check if an edit is active.
+	if (m_EditInfo.m_pEdit != NULL && m_EditInfo.m_pEdit->GetSafeHwnd())
+	{
+		CString sEditVal;
+		// Get the current text from the active edit box.
+		m_EditInfo.m_pEdit->GetWindowText(sEditVal);
+		// Save that text to the grid's data model.
+		SetItemText(m_EditInfo.m_Item, m_EditInfo.m_SubItem, sEditVal);
+		// Clean up the edit session.
+		StopEdit();
+	}
 }
 
 //-------------------------------------------------------------------------------------

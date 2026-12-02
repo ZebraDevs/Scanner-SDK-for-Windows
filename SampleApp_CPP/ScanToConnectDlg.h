@@ -14,15 +14,41 @@ class CScanToConnectDlg : public CDialog
 	DECLARE_DYNAMIC(CScanToConnectDlg)
 
 public:
+	/// @brief Constructs the CScanToConnectDlg dialog.
+	/// @param pParent Pointer to the parent window; NULL if there is no parent.
 	CScanToConnectDlg(CWnd* pParent = NULL);   // standard constructor
 	virtual ~CScanToConnectDlg();
+
+	/// @brief Sets the ID of the currently selected scanner.
+	/// @param ScannerID Pointer to a wstring containing the scanner ID.
 	void SetScannerID(wstring * ScannerID);
 	wstring SelectedScannerID;
+
+	/// @brief Custom control-color handler used for themed dialog background rendering.
+	/// @param pDC  Device context for the control being drawn.
+	/// @param pWnd Pointer to the control window.
+	/// @param nCtlColor Control type identifier.
+	/// @return Handle to the brush used to paint the control background.
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
+
+	/// @brief Initializes dialog controls and state when the dialog is first shown.
+	/// @return TRUE if focus should be set automatically; FALSE if manually set.
 	virtual BOOL OnInitDialog();
+
+	/// @brief Configures synchronous or asynchronous command execution mode.
+	/// @param ParaAsync Pointer to an integer flag; non-zero enables asynchronous mode.
 	void SetAsync(int *ParaAsync);
+
+	/// @brief Processes a parameter barcode image received from the scanner.
+	/// @param MediaBuffer Pointer to the raw image byte buffer.
+	/// @param BufferSize  Size in bytes of MediaBuffer.
 	void OnParameterBarcode(LPBYTE MediaBuffer, LONG BufferSize);
+
+	/// @brief Sends a command to retrieve a Bluetooth pairing barcode from the scanner.
 	void RequestPairingBarcode();
+
+	/// @brief Enables or disables all user-interactive UI controls in the dialog.
+	/// @param state TRUE to enable controls; FALSE to disable.
 	void EnableUIControllers(BOOL state);
 
 // Dialog Data

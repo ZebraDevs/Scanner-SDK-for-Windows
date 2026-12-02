@@ -41,6 +41,7 @@ namespace Scanner_SDK_Sample_Application
             grpRSM.Enabled = bEnable; //get line disable, select line enable
             gbAdvanced.Enabled = bEnable;
             grpFrmWrUpdate.Enabled = bEnable;
+            grpLoadConfig.Enabled = bEnable;
             grpCustomDecodeTone.Enabled = bEnable;
             grpElectricFenceCustomTone.Enabled = bEnable;
             grpHVS.Enabled = bEnable;

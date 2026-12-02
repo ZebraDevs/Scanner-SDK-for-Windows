@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using CoreScanner;
 using STC;
+using System.Xml.Linq; // Contains XDocument — a LINQ-friendly API for querying XML data
 
 namespace Scanner_SDK_Sample_Application
 {
@@ -46,6 +47,8 @@ namespace Scanner_SDK_Sample_Application
         public const short TOTAL_SCANNER_TYPES = CAMERA_TYPES_UVC;
         const int MAX_NUM_DEVICES = 255; /* Maximum number of scanners to be connected*/
         const int CLAIM_DEVICE = 1500;
+        const int RSM_ATTR_GET = 5001; // Opcode for Get Attributes command
+        const int ATTR_CONFIG_NAME = 616; // Attribute ID of Config Name
 
         private static DiscoverScanner _discoverScanner;
 
@@ -63,13 +66,13 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// Used to get Scanner by using CoreScanner
+        /// Discovers connected scanners and marks any that appear in the claim list.
         /// </summary>
-        /// <param name="numberOfScanners">0</param>
-        /// <param name="outXML">Xml format</param>
-        /// <param name="status">Status</param>
-        /// <param name="claimlist">ClaimList</param>
-        /// <returns></returns>
+        /// <param name="numberOfScanners">Receives the number of connected scanners.</param>
+        /// <param name="outXML">Receives the XML output from the GetScanners command.</param>
+        /// <param name="status">Receives the command status code.</param>
+        /// <param name="claimlist">List of scanner serial numbers to mark as claimed.</param>
+        /// <returns>Array of discovered Scanner objects.</returns>
         public Scanner[] GetScanners(ref short numberOfScanners, ref string outXML, ref int status, List<string> claimlist)
         {
             XmlReader xml = new XmlReader();
@@ -88,8 +91,33 @@ namespace Scanner_SDK_Sample_Application
                 if (Constants.StatusSuccess == status)
                 {
                     xml.ReadXmlString_GetScanners(outXML, arScanners, numberOfScanners, out nScannerCount);
-                    
-                        for (int index = 0; index < arScanners.Length && claimlist.Count > 0; index++) // Noticed looping 255 times even the claim list = 0
+
+                    // ------------- Fetch the real config name calling the Config Name attribute for each scanner ---------------
+                    for (int i = 0; i < numberOfScanners; i++)
+                    {
+                        Scanner scanner = arScanners[i];
+                        string inXml = $"<inArgs><scannerID>{scanner.SCANNERID}</scannerID><cmdArgs><arg-xml><attrib_list>{ATTR_CONFIG_NAME}</attrib_list></arg-xml></cmdArgs></inArgs>";
+                        string attrOutXml = null;
+                        int attrStatus = -1;
+                        coreScanner.ExecCommand(RSM_ATTR_GET, ref inXml, out attrOutXml, out attrStatus);
+
+                        if (attrStatus == Constants.StatusSuccess && !string.IsNullOrEmpty(attrOutXml))
+                        {
+                            // Parse the XML securely using XDocument
+                            XDocument doc = XDocument.Parse(attrOutXml);
+
+                            // Find the first <value> element anywhere in the document
+                            XElement valueElement = doc.Descendants("value").FirstOrDefault();
+                            if (valueElement != null)
+                            {
+                                // Update the scanner's config name with the value from attribute 616
+                                scanner.SCANNERCONFIG = valueElement.Value;
+                            }
+                        }
+                    }
+                    // ------------------------------------------------------------------------------
+
+                    for (int index = 0; index < arScanners.Length && claimlist.Count > 0; index++)
                         {
                             for (int i = 0; i < claimlist.Count; i++)
                             {
@@ -104,21 +132,21 @@ namespace Scanner_SDK_Sample_Application
                     
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
 
             return arScanners;
         }
 
         /// <summary>
-        /// Used to Claim Device based on the ScannerID
+        /// Claims devices whose serial numbers appear in the claim list.
         /// </summary>
-        /// <param name="arScanners">GetScanner()</param>
-        /// <param name="numOfScanners">ScannerCount</param>
-        /// <param name="claimlist">ClaimList</param>
-        /// <param name="async">ChkAsync value</param>
+        /// <param name="arScanners">Array of discovered scanners.</param>
+        /// <param name="numOfScanners">Number of discovered scanners.</param>
+        /// <param name="claimlist">List of scanner serial numbers to claim.</param>
+        /// <param name="async">When true, uses ExecCommandAsync; otherwise uses ExecCommand.</param>
         public void ClaimDevice(Scanner[] arScanners, short numOfScanners, List<string> claimlist, bool async)
         {
             int status = Constants.StatusFail;
@@ -142,17 +170,17 @@ namespace Scanner_SDK_Sample_Application
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
 
         /// <summary>
-        /// Used to Filter Scanner List
+        /// Sets a scanner type filter flag based on a UI selection index.
         /// </summary>
-        /// <param name="m_arSelectedTypes">Selected Scanner type</param>
-        /// <param name="indexFilter">Filter Scanner Index</param>
+        /// <param name="m_arSelectedTypes">Array of selected scanner type flags, modified in place.</param>
+        /// <param name="indexFilter">Filter index (0 = All, 1 = HIDKB, 2 = IBMHID, 3 = SNAPI).</param>
 
         public void FilterScannerList(ref bool[] m_arSelectedTypes, int indexFilter)
         {
@@ -177,11 +205,11 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// Get Scanner Item based on ScannerID
+        /// Builds the display string array for a scanner list item.
         /// </summary>
-        /// <param name="objScanner">object Scanner</param>
-        /// <param name="strItems">SCanner Item</param>
-        /// <returns></returns>
+        /// <param name="objScanner">The scanner object to read properties from.</param>
+        /// <param name="strItems">Receives the populated display string array.</param>
+        /// <returns>The populated display string array.</returns>
         public string[] GetScannerItems(Scanner objScanner, string[] strItems)
         {
             switch (objScanner.SCANNERTYPE)
@@ -212,7 +240,7 @@ namespace Scanner_SDK_Sample_Application
                 case Scanner.SCANNER_SSI_BT:
                 case Scanner.CAMERA_UVC:
                 case Scanner.SCANNER_SSI_IP:
-                case Scanner.SCANNER_PRODUCE:
+                case Scanner.SCANNER_VDI:
                     strItems = new string[] { objScanner.SCANNERID, objScanner.SCANNERTYPE, objScanner.MODELNO, objScanner.SCANNERFIRMWARE, objScanner.SCANNERCONFIG, objScanner.SCANNERMNFDATE, objScanner.SERIALNO, objScanner.GUID };
                     break;
 

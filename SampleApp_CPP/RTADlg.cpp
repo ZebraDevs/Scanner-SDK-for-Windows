@@ -37,7 +37,6 @@ void CRTADlg::DoDataExchange(CDataExchange* pDX)
 
 	DDX_Control(pDX, IDC_BUTTON1, GetSupportedRTAEvents);
 	DDX_Control(pDX, IDC_BUTTON2, GetRegisteredRTAEvents);
-	DDX_Control(pDX, IDC_BUTTON3, RegisterRTAEvents);
 	DDX_Control(pDX, IDC_BUTTON4, SetRTAEventStatus);
 	DDX_Control(pDX, IDC_BUTTON5, GetRTAEventStatus);
 	DDX_Control(pDX, IDC_BUTTON6, ClearAll);
@@ -51,7 +50,6 @@ BEGIN_MESSAGE_MAP(CRTADlg, CDialog)
 	ON_BN_CLICKED(IDC_CHECK1, &CRTADlg::OnCheckedSuspendReportingAlerts)
 	ON_BN_CLICKED(IDC_BUTTON1, &CRTADlg::OnGetSupportedRTAEvents)
 	ON_BN_CLICKED(IDC_BUTTON2, &CRTADlg::OnGetRegisteredRTAEvents)
-	ON_BN_CLICKED(IDC_BUTTON3, &CRTADlg::OnRegisterRTAEvents)
 	ON_BN_CLICKED(IDC_BUTTON4, &CRTADlg::OnSetRTAEventStatus)
 	ON_BN_CLICKED(IDC_BUTTON5, &CRTADlg::OnGetRTAEventStatus)
 	ON_BN_CLICKED(IDC_BUTTON6, &CRTADlg::OnClearAll)
@@ -73,12 +71,23 @@ BOOL CRTADlg::OnInitDialog() //Initializing the headers of the RTA Event Log gri
 void CRTADlg::InitRTAEventsLogAttribList()
 {
 	CRtaListCtrl::tooltips = {
-		{L"30012", L"9",L"Gifted Batt. Percentage",L"Value below min",L""},
-		{L"30012", L"7",L"Gifted Batt. Percentage",L"Value above max",L""},
-		{L"38001", L"7",L"RTA Scanner idle",L"Value above max",L""},
-		{L"38003", L"13",L"RTA virtual tether alert",L"Alarm",L""},
-		{L"38004", L"7",L"RTA Scanner out of cradle",L"Value above min",L""},
-		{L"616", L"2",L"Config file",L"State any",L""}
+		{L"616", L"2",L"Config file change",L"Any state",L""},
+		{L"15251", L"14",L"RTA scale display communication error",L"Event fault",L""},
+		{L"15241", L"13",L"RTA scale calibration",L"Event alarm",L""},
+		{L"15247", L"14",L"RTA scale communication error",L"Event fault",L""},
+		{L"25015", L"13",L"Charging error",L"Event alarm",L""},
+		{L"30012", L"9",L"Gifted battery percentage",L"Value below minimum",L""},
+		{L"30012", L"7",L"Gifted battery percentage",L"Value above maximum",L""},
+		{L"30012", L"11",L"Gifted battery percentage",L"Value off cradle",L""},
+		{L"30012", L"12",L"Gifted battery percentage",L"Value in cradle",L""},
+		{L"38001", L"7",L"RTA scanner idle time",L"Value above maximum",L""},
+		{L"38003", L"13",L"RTA virtual tether alert",L"Event alarm",L""},
+		{L"38004", L"7",L"RTA scanner out of cradle",L"Value above maximum",L""},
+		{L"38007", L"13",L"Weight guard declined reading",L"Event alarm",L""},
+		{L"38008", L"14",L"Weight guard communication error",L"Event fault",L""},
+		{L"38009", L"14",L"Weight guard health IR red level",L"Event fault",L""},
+		{L"38010", L"13",L"Weight guard health IR orange level",L"Event alarm",L""},
+		{L"38015", L"13",L"Sensormatic EAS device detach",L"Event alarm",L""}
 	};
 
 	//Setting headers for the RTA Event Log grid
@@ -97,12 +106,23 @@ void CRTADlg::InitRTAGetEventsAttribList()
 	inRTAEventStatusView = TRUE;
 	RtaEventsGrid.ClearList();  // Clear the existing list
 	CRtaListCtrl::tooltips = {
-		{L"30012", L"9",L"Gifted Batt. Percentage",L"Value below min",L""},
-		{L"30012", L"7",L"Gifted Batt. Percentage",L"Value above max",L""},
-		{L"38001", L"7",L"RTA Scanner idle",L"Value above max",L""},
-		{L"38003", L"13",L"RTA virtual tether alert",L"Alarm",L""},
-		{L"38004", L"7",L"RTA Scanner out of cradle",L"Value above min",L""},
-		{L"616", L"2",L"Config file",L"State any",L""}
+		{L"616", L"2",L"Config file change",L"Any state",L""},
+		{L"15251", L"14",L"RTA scale display communication error",L"Event fault",L""},
+		{L"15241", L"13",L"RTA scale calibration",L"Event alarm",L""},
+		{L"15247", L"14",L"RTA scale communication error",L"Event fault",L""},
+		{L"25015", L"13",L"Charging error",L"Event alarm",L""},
+		{L"30012", L"9",L"Gifted battery percentage",L"Value below minimum",L""},
+		{L"30012", L"7",L"Gifted battery percentage",L"Value above maximum",L""},
+		{L"30012", L"11",L"Gifted battery percentage",L"Value off cradle",L""},
+		{L"30012", L"12",L"Gifted battery percentage",L"Value in cradle",L""},
+		{L"38001", L"7",L"RTA scanner idle time",L"Value above maximum",L""},
+		{L"38003", L"13",L"RTA virtual tether alert",L"Event alarm",L""},
+		{L"38004", L"7",L"RTA scanner out of cradle",L"Value above maximum",L""},
+		{L"38007", L"13",L"Weight guard declined reading",L"Event alarm",L""},
+		{L"38008", L"14",L"Weight guard communication error",L"Event fault",L""},
+		{L"38009", L"14",L"Weight guard health IR red level",L"Event fault",L""},
+		{L"38010", L"13",L"Weight guard health IR orange level",L"Event alarm",L""},
+		{L"38015", L"13",L"Sensormatic EAS device detach",L"Event alarm",L""}
 	};
 
 	//Setting headers for the RTA Events grid
@@ -122,12 +142,24 @@ void CRTADlg::InitRTAGetSupportedList()
 	inRTAEventStatusView = FALSE;
 	RtaEventsGrid.ClearList();  // Clear the existing list
 	CRtaListCtrl::tooltips = {
-		{L"30012", L"9",L"Gifted Batt. Percentage",L"Value below min",L"A value between 5% to 95% can be set",L"A value between 5% to 95% can be set"},
-		{L"30012", L"7",L"Gifted Batt. Percentage",L"Value above max",L"A value between 5% to 95% can be set",L"A value between 5% to 95% can be set"},
-		{L"38001", L"7",L"RTA Scanner idle",L"Value above max",L"A value between 5 mins to 600 mins can be set"},
-		{L"38003", L"13",L"RTA virtual tether alert",L"Alarm"},
-		{L"38004", L"7",L"RTA Scanner out of cradle",L"Value above min",L"A value between 5 mins to 600 mins can be set"},
-		{L"616", L"2",L"Config file",L"State any"}
+		{L"616",   L"2",L"Config file change",L"Any state"},
+		{L"15251", L"14",L"RTA scale display communication error",L"Event fault"},
+		{L"15241", L"13",L"RTA scale calibration",L"Event alarm"},
+		{L"15247", L"14",L"RTA scale communication error",L"Event fault"},
+		{L"25015", L"13",L"Charging error",L"Event alarm"},
+		{L"30012", L"9",L"Gifted battery percentage",L"Value below minimum",L"Value between 1% - 100% can be set",L"Value between 1% - 100% can be set"},
+		{L"30012", L"7",L"Gifted battery percentage",L"Value above maximum",L"Value between 1% - 100% can be set",L"Value between 1% - 100% can be set"},
+		{L"30012", L"11",L"Gifted battery percentage",L"Value off cradle",L"",L""},
+		{L"30012", L"12",L"Gifted battery percentage",L"Value in cradle",L"",L""},
+		{L"38001", L"7",L"RTA scanner idle time",L"Value above maximum",L"Value between 5 - 600 min can be set"},
+		{L"38003", L"13",L"RTA virtual tether alert",L"Event alarm"},
+		{L"38004", L"7",L"RTA scanner out of cradle",L"Value above maximum",L"Value between 5 - 600 min can be set"},
+		{L"38007", L"13",L"Weight guard declined reading",L"Event alarm"},
+		{L"38008", L"14",L"Weight guard Communication Error",L"Event fault"},
+		{L"38009", L"14",L"Weight guard health IR red level",L"Event fault"},
+		{L"38010", L"13",L"Weight guard health IR orange level",L"Event alarm"},
+		{L"38015", L"13",L"Sensormatic EAS device detach",L"Event alarm"}
+
 	};
 
 	//Setting headers for the Supported RTA Events grid
@@ -146,6 +178,7 @@ void CRTADlg::SetScannerID(wstring* pScannerID)
 
 void CRTADlg::SetAsync(int* pAsync)
 {
+	// RTA commands do not use async mode; parameter is accepted for interface consistency.
 }
 
 HBRUSH CRTADlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
@@ -161,10 +194,11 @@ HBRUSH CRTADlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 string getCurrentDateTime() { //Adding current date and time to the RTA Event Log
 	auto now = chrono::system_clock::now();
 	time_t now_time = chrono::system_clock::to_time_t(now);
-	tm* now_tm = localtime(&now_time);
+	tm now_tm_val{};
+	localtime_s(&now_tm_val, &now_time);
 
 	ostringstream oss;
-	oss << put_time(now_tm, "%Y-%m-%d %H:%M:%S");
+	oss << put_time(&now_tm_val, "%Y-%m-%d %H:%M:%S");
 	return oss.str();
 }
 
@@ -174,7 +208,6 @@ void CRTADlg::UIButtonsState(BOOL State)
 	RTASuspendCheck.EnableWindow(State);
 	GetSupportedRTAEvents.EnableWindow(State);
 	GetRegisteredRTAEvents.EnableWindow(State);
-	RegisterRTAEvents.EnableWindow(State);
 	SetRTAEventStatus.EnableWindow(State);
 	GetRTAEventStatus.EnableWindow(State);
 	ClearAll.EnableWindow(State);
@@ -223,10 +256,10 @@ void CRTADlg::UpdateRtaEvent(BSTR rtaData)
 		//OnGetRTAEventStatus(); //Update the RTAEventsGrid
 	}
 	catch (exception ex) {
-		LOG(-1, "Update RTA Event Error: {}",ex);
+		LogErrorMessage("Update RTA Event Error: ", ex);
 	}
 
-}
+}	 
 
 void CRTADlg::OnListConfigurationSettings()
 {
@@ -254,7 +287,7 @@ void CRTADlg::OnCheckedSuspendReportingAlerts()
 		GetTabManager().GetTabDlg<CLogsDlg>().DisplayResult(0, logStr);
 	}
 	catch (exception ex) {
-		LOG(-1, "RTA_SUSPEND_STATE_UPDATE_ERROR: {}", ex);
+		LogErrorMessage("RTA_SUSPEND_STATE_UPDATE_ERROR: ", ex);		
 		throw ex;
 	}
 }
@@ -320,225 +353,6 @@ void CRTADlg::SeparateSupportedandRegistered(BOOL registeredOnly)
 
 	//Update the grid with data
 	UpdateRTAGrid(supportedRTAEventsGrid);
-}
-
-void CRTADlg::OnRegisterRTAEvents()
-{
-	try {
-		if (RtaEventsGrid.GetItemText(0, 0) != "" && inRegisterEventView == TRUE) {
-			vector<vector<wstring>> rtaEventsRegister;
-			long status = -1;
-			CComBSTR outXml(L"");
-
-			for (auto& event : CRtaListCtrl::gridData)
-			{
-				if (event[0] == L"TRUE") {
-
-					RtaEventDetails details;
-					details.Event = event[1];
-					details.Stat = event[2];
-					details.OnLimit = event[3];
-					details.OffLimit = event[4];
-
-					int onLimitValue = -1, offLimitValue = -1;
-					// Validate On-Limit and Off-Limit values should not be empty
-					if (details.OnLimit.empty() || details.OffLimit.empty())
-					{
-						AfxMessageBox(L"On-Limit or Off-Limit should not be empty", MB_OK | MB_ICONERROR);
-						return;
-					}
-
-					// Validate user is registering by not setting (value = "Not set") On-Limit/Off-Limit values
-					if ((details.OnLimit == RtaLimitNotSet || details.OffLimit == RtaLimitNotSet))
-					{
-						CString errorMessage;
-						errorMessage.Format(L"On-Limit/Off-Limit should be set for Event: %s and Stat: %s",
-							details.Event.c_str(),
-							details.Stat.c_str());
-						AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-						return;
-					}
-
-					// Validations for Gifted Battery Percentage range limits
-					else if (details.Event == GiftedBatteryPercentageAttribute)
-					{
-						// Validate On-Limit value
-						if ((details.OnLimit != RtaLimitNotSet) && (details.OnLimit != RtaLimitNotSupported))
-						{
-							int onLimitValue = 0;
-							if (swscanf_s(details.OnLimit.c_str(), L"%d", &onLimitValue) == 1)
-							{
-								if (onLimitValue > RtaRangeMaxLimitGiftedBatt || onLimitValue < RtaRangeMinLimit)
-								{
-									CString errorMessage;
-									errorMessage.Format(L"On-Limit value is out of range for Event: %s and Stat: %d",
-										GiftedBatteryPercentageAttribute.c_str(),
-										RtaStatOverMax);
-									AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-									return;
-								}
-							}
-							else
-							{
-								CString errorMessage;
-								errorMessage.Format(L"Invalid On-Limit value for Event: %s and Stat: %d",
-									GiftedBatteryPercentageAttribute.c_str(),
-									RtaStatOverMax);
-								AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-								return;
-							}
-						}
-
-						// Validate Off-Limit value
-						if ((details.OffLimit != RtaLimitNotSet) && (details.OffLimit != RtaLimitNotSupported))
-						{
-							int offLimitValue = 0;
-							if (swscanf_s(details.OffLimit.c_str(), L"%d", &offLimitValue) == 1) // Use swscanf_s for safe conversion
-							{
-								if (offLimitValue > RtaRangeMaxLimitGiftedBatt || offLimitValue < RtaRangeMinLimit)
-								{
-									CString errorMessage;
-									errorMessage.Format(L"Off-Limit value is out of range for Event: %s and Stat: %d",
-										GiftedBatteryPercentageAttribute.c_str(),
-										RtaStatOverMax);
-									AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-									return;
-								}
-							}
-							else
-							{
-								CString errorMessage;
-								errorMessage.Format(L"Invalid Off-Limit value for Event: %s and Stat: %d",
-									GiftedBatteryPercentageAttribute.c_str(),
-									RtaStatOverMax);
-								AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-								return;
-							}
-						}
-
-						int currentStat = -1;
-						if (swscanf_s(details.Stat.c_str(), L"%d", &currentStat) == 1)
-						{
-						swscanf_s(details.OnLimit.c_str(), L"%d", &onLimitValue);
-						swscanf_s(details.OffLimit.c_str(), L"%d", &offLimitValue);
-
-							if (currentStat == RtaStatOverMax) // Max value Stat
-							{
-								if ((offLimitValue > 0) && (onLimitValue > 0) && (offLimitValue >= onLimitValue))
-								{
-									CString errorMessage;
-									errorMessage.Format(L"Off-Limit value should be less than On-Limit for Event: %s and Stat: %d",
-										GiftedBatteryPercentageAttribute.c_str(),
-										RtaStatOverMax);
-									AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-									return;
-								}
-							}
-							else if (currentStat == RtaStatBelowMin) // Min value Stat
-							{
-								if ((offLimitValue > 0) && (onLimitValue > 0) && (offLimitValue <= onLimitValue))
-								{
-									CString errorMessage;
-									errorMessage.Format(L"Off-Limit value should be greater than On-Limit for Event: %s and Stat: %d",
-										GiftedBatteryPercentageAttribute.c_str(),
-										RtaStatBelowMin);
-									AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-									return;
-								}
-							}
-						}
-					}
-
-					// Validate Scanner Out Of Cradle and Scanner Idle attributes
-					if ((details.Event == ScannerOutOfCradleAttribute) || (details.Event == ScannerIdleAttribute))
-					{
-						int onLimitValue = -1;
-						int offLimitValue = -1;
-
-						// Validate On-Limit value
-						if ((details.OnLimit != RtaLimitNotSet) && (details.OnLimit != RtaLimitNotSupported))
-						{
-							if (swscanf_s(details.OnLimit.c_str(), L"%d", &onLimitValue) == 1) // Use swscanf_s for safe conversion
-							{
-								if (onLimitValue > RtaRangeMaxLimitScannerOutOfCradle || onLimitValue < RtaRangeMinLimit)
-								{
-									CString errorMessage;
-									errorMessage.Format(L"On-Limit value is out of range for Event: %s and Stat: %s",
-										details.Event.c_str(),
-										details.Stat.c_str());
-									AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-									return;
-								}
-							}
-							else
-							{
-								CString errorMessage;
-								errorMessage.Format(L"Invalid On-Limit value for Event: %s and Stat: %s",
-									details.Event.c_str(),
-									details.Stat.c_str());
-								AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-								return;
-							}
-						}
-
-						// Validate Off-Limit value
-						if ((details.OffLimit != RtaLimitNotSet) && (details.OffLimit != RtaLimitNotSupported))
-						{
-							if (swscanf_s(details.OffLimit.c_str(), L"%d", &offLimitValue) == 1) // Use swscanf_s for safe conversion
-							{
-								if (offLimitValue > RtaRangeMaxLimitScannerOutOfCradle || offLimitValue < RtaRangeMinLimit)
-								{
-									CString errorMessage;
-									errorMessage.Format(L"Off-Limit value is out of range for Event: %s and Stat: %s",
-										details.Event.c_str(),
-										details.Stat.c_str());
-									AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-									return;
-								}
-							}
-							else
-							{
-								CString errorMessage;
-								errorMessage.Format(L"Invalid Off-Limit value for Event: %s and Stat: %s",
-									details.Event.c_str(),
-									details.Stat.c_str());
-								AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-								return;
-							}
-						}
-
-						// Validate if Off-Limit is greater than On-Limit
-						if ((offLimitValue > 0) && (onLimitValue > 0) && (offLimitValue <= onLimitValue))
-						{
-							CString errorMessage;
-							errorMessage.Format(L"Off-Limit value should be greater than On-Limit for Event: %s and Stat: %s",
-								details.Event.c_str(),
-								details.Stat.c_str());
-							AfxMessageBox(errorMessage, MB_OK | MB_ICONERROR);
-							return;
-						}
-					}
-
-					rtaEventsRegister.push_back({ event[1], event[2], event[3], event[4]});
-				}
-			}
-			if (!rtaEventsRegister.empty()) {
-				SC->cmdRegisterRTAEvents(m_ScannerID, &status, rtaEventsRegister);
-				LOG(status,"RTA_REGISTER_EVENTS")
-			}
-			else {
-				AfxMessageBox(L"No valid events to register", MB_OK | MB_ICONERROR);
-				return;
-			}
-		}
-		 else {
-			MessageBox(_T("No data available to register RTA Events. Retrieve Supported/Registered RTA events, select new registrations and then proceed with registering RTA events"), (RegisterRtaErrorTitle), MB_OK | MB_ICONERROR);
-			return;
-		}
-	}
-	catch (exception ex) {
-		throw ex;
-	}
 }
 
 void CRTADlg::OnSetRTAEventStatus() {
@@ -682,10 +496,26 @@ void CRTADlg::OnClearEventLog()
 	try {
 		RtaEventLogGridControl.DeleteAllItems(); //Clearing the RTA Event Log
 	}
-	catch (exception ex) {
-		LOG(-1, "RTA_EVENT_LOG_CLEAR ERROR : {}", ex)
+	catch (exception ex) {		
+		LogErrorMessage("RTA_EVENT_LOG_CLEAR ERROR: ", ex);
 	}
 	
+}
+
+void CRTADlg::LogErrorMessage(const string& strMessage, const exception& ex) {
+	// Combine the message and exception details
+	std::string fullMessage = strMessage + ex.what();
+
+	// Convert to wide-character string
+	std::wstring wstr(fullMessage.begin(), fullMessage.end());
+	wchar_t* wchars = new wchar_t[wstr.size() + 1];
+	std::wcsncpy(wchars, wstr.c_str(), wstr.size() + 1);
+
+	// Log the message
+	LOGV(-1, wchars)
+
+	// Clean up
+	delete[] wchars;
 }
 
 vector<vector<wstring>> CRTADlg::GetSupportedRTA() { //Parse the outXML of Supported RTA Events
@@ -848,6 +678,7 @@ BOOL CRTADlg::GetRTASuspendStatus() //Parse the outXML of RTA State
 		LOG(status, "GET_RTA_SUSPEND_ERROR");
 		throw ex;
 	}
+	return FALSE;
 }
 
 void CRTADlg::UpdateRTAGrid(vector<vector<wstring>> eventDetailsList)

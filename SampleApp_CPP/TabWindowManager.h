@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #pragma once
@@ -24,11 +24,16 @@ class CTabWindowManager : public CTabCtrl
 	DECLARE_MESSAGE_MAP()
 
 public:
+	/// @brief Default constructor.
 	CTabWindowManager() : m_TabIndex(0), m_pParentWnd(0)
 	{
 	}
 	~CTabWindowManager();
 
+	/// @brief Creates a dialog of type T, adds it as a tab, and registers it in the internal map.
+	/// @tparam T      The dialog class type; must expose IDD and GetClassString().
+	/// @param pParentWindow Pointer to the parent window that owns the tab control.
+	/// @param DlgClass      Optional existing dialog instance; a new one is created if NULL.
 	template <typename T> void SetTabClass(CWnd* pParentWindow, T* DlgClass = 0)
 	{
 		m_pParentWnd = pParentWindow;
@@ -44,7 +49,8 @@ public:
 		info.TabDlgIndex = m_TabIndex++;
 		m_DlgMap[T::IDD] = info;
 	}
-	//Show tab by tab index
+	/// @brief Shows the tab page at the given zero-based tab index, hiding all others.
+	/// @param TabIndex Zero-based index of the tab to show.
 	void ShowTab(int TabIndex)
 	{
 		int TabDlgID;
@@ -64,7 +70,9 @@ public:
 				TabInfo.TabDlg->ShowWindow(SW_HIDE);
 		}
 	}
-	//Show tab by Underlying dialog class
+	/// @brief Shows the tab page associated with the specified dialog class type, hiding all others.
+	/// @tparam T The dialog class type whose tab should be shown.
+	/// @param TabClass Ignored; used only for template type deduction.
 	template <typename T> void ShowTab(T* TabClass = 0)
 	{
 		int TabDlgID;
@@ -86,15 +94,24 @@ public:
 		}
 	}
 
+	/// @brief Returns a typed reference to the dialog instance for the given tab class type.
+	/// @tparam T The dialog class type to retrieve.
+	/// @param TabClass Ignored; used only for template type deduction.
+	/// @return Reference to the dialog instance of type T.
 	template <typename T> T& GetTabDlg(T* TabClass = 0)
 	{
 		return *((T*)(m_DlgMap[T::IDD].TabDlg));
 	}
 
+	/// @brief Handles a tab-selection change notification and shows the newly selected tab.
+	/// @param pNMHDR  Pointer to the notification message header.
+	/// @param pResult Pointer to the message result value.
+	/// @return TRUE if the message was handled.
 	afx_msg BOOL OnTabChange(NMHDR *pNMHDR, LRESULT *pResult);
 
 private:
-
+	/// @brief Computes the client-area position at which tab page dialogs should be placed.
+	/// @param pt Output: CPoint populated with the calculated x/y offset.
 	void CalculatePagePosition(CPoint& pt);
 
 private:

@@ -178,50 +178,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="res\DS6707.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\DS9808.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS1203.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS2208.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS3008.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS3408.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS3578.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS4208.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS4278.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\LS9203.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\ScannerSDKSampleApp.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\STB_W.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\Unknown.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-    <Image Include="res\UnknownC.ico">
-      <Filter>Resource Files</Filter>
-    </Image>
-  </ItemGroup>
-  <ItemGroup>
     <ResourceCompile Include="ScannerSDKSampleApp.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>

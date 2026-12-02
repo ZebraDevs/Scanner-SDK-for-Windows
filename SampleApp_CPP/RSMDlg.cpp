@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -83,12 +83,12 @@ void CRSMDlg::InitAttribList()
 	RsmGridControl.SetHeader(_T("Value"), 200);
 }
 /***
-	Retrieves the RSM  Type, Property, value records for each comma serperated attribute ID 
+	Retrieves the RSM  Type, Property, value records for each comma separated attribute ID 
 ***/
 void CRSMDlg::OnGetAttributeInfo()
 {
 	CHECK_CMD0;
-	//Get the comma serperated string of attribute IDs
+	//Get the comma separated string of attribute IDs
 	wstring AttributeList;
 	MakeSelectedRsmIdList(AttributeList);
 	long status = 1;
@@ -107,7 +107,7 @@ void CRSMDlg::OnGetAttributeInfo()
 }
 /***
 	Walks the RSM grid control and retrieves all the attribute IDs corresponding to
-	the selected rows. It then creates a comma serperated list in AttributeList.
+	the selected rows. It then creates a comma separated list in AttributeList.
 ***/
 void CRSMDlg::MakeSelectedRsmIdList(wstring &AttributeList)
 {
@@ -196,6 +196,7 @@ void CRSMDlg::MakeIdValueAttributeXml(wstring &AttributeList)
 ***/
 void CRSMDlg::OnSetAttribute()
 {
+	RsmGridControl.CommitEdit();
 	CHECK_CMD0;
 
 	long status = 1;
@@ -209,6 +210,7 @@ void CRSMDlg::OnSetAttribute()
 ***/
 void CRSMDlg::OnStoreAttribute()
 {
+	RsmGridControl.CommitEdit();
 	CHECK_CMD0;
 
 	long status = 1;

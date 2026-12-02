@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include <oleauto.h>
@@ -77,10 +77,11 @@ typedef enum
     UPDATE_ATTRIB_META_FILE             = 0x1397,   //5015
     DEVICE_UPDATE_FIRMWARE              = 0x1398,   //5016
     DEVICE_UPDATE_FIRMWARE_FROM_PLUGIN  = 0x1399,   //5017
+
+    LOAD_CONFIGURATION                  = 0x139C,   //5020
     
     //RTA Event Configuration OpCodes
     RTA_GET_SUPPORTED                   = 0x157C,   //5500
-    RTA_REGISTER_EVENTS                 = 0x157D,   //5501
     RTA_UNREGISTER_EVENTS               = 0x157E,   //5502
     RTA_GET_EVENT_STATUS                = 0x157F,   //5503
     RTA_SET_EVENT_STATUS                = 0x1580,   //5504
@@ -152,6 +153,11 @@ typedef enum
 #define SCANNER_UF_SESS_END         15 // Triggered when flash download session ends 
 #define SCANNER_UF_STATUS           16 // Triggered when update error or status
 
+//Load configuration events
+#define CONFIG_LOAD_START           17
+#define CONFIG_LOAD_PROGRESS        18
+#define CONFIG_LOAD_END             19
+
 //------- Scanner Notification Event Types ----//
 #define BARCODE_MODE    1
 #define IMAGE_MODE      2
@@ -200,7 +206,7 @@ typedef enum
 #define   ST_AUS_POSTAL             0x23  
 #define   ST_DUTCH_POSTAL           0x24  
 #define   ST_MAXICODE               0x25  
-#define   ST_CANADIN_POSTAL         0x26  
+#define   ST_CANADIAN_POSTAL        0x26  
 #define   ST_UK_POSTAL              0x27  
 #define   ST_MACRO_PDF              0x28  
 #define   ST_MACRO_QR_CODE          0x29  
@@ -209,7 +215,7 @@ typedef enum
 #define   ST_AZTEC_RUNE             0x2e  
 #define   ST_DISTANCE               0x2f  
 #define   ST_RSS14                  0x30  
-#define   ST_RSS_LIMITET            0x31  
+#define   ST_RSS_LIMITED            0x31  
 #define   ST_RSS_EXPANDED           0x32  
 #define   ST_PARAMETER              0x33  
 #define   ST_USPS_4CB               0x34  
@@ -269,6 +275,7 @@ typedef enum
 #define   BT_DOTCODE                0xC4
 #define	  BT_GRID_MATRIX            0xC8
 #define   BT_UDI_CODE               0xCC
+#define   ST_RMQR                   0xD1
 #define   STATUS_SUCCESS            0
 
 
@@ -281,6 +288,7 @@ typedef enum
     DEFAULT = 0,
     FRENCH  = 1,
     ENGLISH = 2,
-    ENDCODE = ENGLISH + 1 //Allways one more than the last lang entry
+    ITALIAN = 3,
+    ENDCODE = ITALIAN + 1 //Always one more than the last lang entry
 };
 #endif
