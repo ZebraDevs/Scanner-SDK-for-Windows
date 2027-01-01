@@ -130,6 +130,7 @@ namespace Scanner_SDK_Sample_Application
         public const int BT_DOTCODE = 0xC4;
         public const int BT_GRID_MATRIX = 0xC8;
         public const int BT_UDI_CODE = 0xCC;
+        public const int ST_RMQR = 0xD1;
         public const int ST_EPC_RAW = 0xE0;
 
         //End Symbology Types
@@ -363,6 +364,8 @@ namespace Scanner_SDK_Sample_Application
                     return "EPC RAW";
                 case BT_UDI_CODE:
                     return "UDI CODE";
+                case ST_RMQR:
+                    return "rMQR";
                 default:
                     return "";
             }

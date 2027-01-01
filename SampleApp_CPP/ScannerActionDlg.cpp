@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -32,7 +32,7 @@ void CScannerActionDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_COMBO2, m_cmbBeeps);
     DDX_Control(pDX, IDC_COMBO_HOSTS, m_cmbHostVariants);
     DDX_Control(pDX, IDC_CHECK3, chkSilentSwitch);
-    DDX_Control(pDX, IDC_CHECK4, chkPermanantChange);
+    DDX_Control(pDX, IDC_CHECK4, chkPermanentChange);
     DDX_Control(pDX, IDC_BUTTON_ENABLE, m_btnScannerEnable);
     DDX_Control(pDX, IDC_BUTTON_DISABLE, m_btnScannerDisable);
     DDX_Control(pDX, IDC_EDIT2, m_editPMDuration);
@@ -252,7 +252,7 @@ void CScannerActionDlg::OnSwitchHostMode()
     if(index >= 0)
     {
         wstring strSilentSwitch = chkSilentSwitch.GetCheck() ? L"TRUE" : L"FALSE";
-        wstring strPermChange = chkPermanantChange.GetCheck() ? L"TRUE" : L"FALSE";
+        wstring strPermChange = chkPermanentChange.GetCheck() ? L"TRUE" : L"FALSE";
         long status = 1;
         SC->cmdSwitchHostMode(SelectedScannerID, ReqHostType, strSilentSwitch, strPermChange, Async, &status);
         LOG(status, "DEVICE_SWITCH_HOST_MODE");

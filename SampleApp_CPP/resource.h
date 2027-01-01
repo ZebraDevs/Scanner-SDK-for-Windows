@@ -22,6 +22,7 @@
 #define IDD_DadfScript                  146
 #define IDD_ScanToConnect               148
 #define IDD_RTA                         156
+#define IDI_TOPOLOGY                    210
 #define IDC_TAB1                        1000
 #define IDC_BUTTON1                     1001
 #define IDC_BUTTON2                     1002
@@ -137,6 +138,11 @@
 #define IDC_BUTTON8                     1090
 #define IDC_LIST3                       1091
 #define IDC_RTA_STATE                   1092
+#define IDC_PROGRESS2                   1093
+#define IDC_PROGRESS_LoadConfig         1093
+#define IDC_EDIT_LoadConfig             1094
+#define IDC_BUTTON_LoadConfigBrowse     1095
+#define IDC_BUTTON_UploadConfig         1096
 
 // Next default values for new objects
 // 
@@ -144,7 +150,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        159
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1093
+#define _APS_NEXT_CONTROL_VALUE         1097
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

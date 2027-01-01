@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 // IntelDocCap.cpp : implementation file
@@ -374,11 +374,11 @@ LPCTSTR CIntelDocCap::GetSymbology(int Code)
 	case ST_AUS_POSTAL: return (_T("AUS POSTAL"));
 	case ST_DUTCH_POSTAL: return (_T("DUTCH POSTAL"));
 	case ST_MAXICODE: return (_T("MAXICODE"));
-	case ST_CANADIN_POSTAL: return (_T("CANADA POSTAL"));
+	case ST_CANADIAN_POSTAL: return (_T("CANADA POSTAL"));
 	case ST_UK_POSTAL: return (_T("UK POSTAL"));
 	case ST_MACRO_PDF: return (_T("MACRO PDF"));
 	case ST_RSS14: return (_T("RSS 14"));
-	case ST_RSS_LIMITET: return (_T("RSS LIMITED"));
+	case ST_RSS_LIMITED: return (_T("RSS LIMITED"));
 	case ST_RSS_EXPANDED: return (_T("RSS EXPANDED"));
 	case ST_SCANLET: return (_T("ST SCANLET"));
 	case ST_UPCA_2: return (_T("UPCA 2"));

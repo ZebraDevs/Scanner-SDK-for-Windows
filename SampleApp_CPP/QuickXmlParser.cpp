@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -46,10 +46,10 @@ BSTR CQuickXmlParser::LoadXmlFile(LPTSTR XmlFilePath )
 	LPWSTR pszDest = new WCHAR[dwRead];
 	::MultiByteToWideChar( CP_THREAD_ACP, 0, Buffer, dwRead, pszDest, dwRead );
 	bs = SysAllocStringLen(pszDest, dwRead);
-	delete [] Buffer;
-	delete [] pszDest;
-
+	delete[] pszDest;
+	
 end:
+	delete[] Buffer;
 	CloseHandle(hConfigXml);
 	return bs;
 
@@ -225,7 +225,10 @@ CQuickXmlParser::xptr CQuickXmlParser::Parse(CQuickXmlParser::xptr pxml )
 			{
 				if(Arr[TagIndex].Value.Name != 0)			//Tag appears again
 				{
-					--p;									//backtrack to the start tag '<'
+					if(p > 0) 
+					{
+						--p;
+					}														//backtrack to the start tag '<'
 					--m_Depth;
 					return p;
 				}
@@ -301,7 +304,7 @@ CQuickXmlParser::xptr CQuickXmlParser::TranslateHex2Dec(FIELD f)
 		delete[] m_pValue;
 		m_pValue = 0;
 	}
-	m_pValue = new wchar_t[f.Size];
+	m_pValue = new wchar_t[f.Size+1];
 	wchar_t Arr[3] = {0};
 	xptr p = f.Name;
 	int j = 0;
@@ -316,6 +319,9 @@ CQuickXmlParser::xptr CQuickXmlParser::TranslateHex2Dec(FIELD f)
 		}
 		++p;
 	}
-	m_pValue[j] = 0;
+	if (j < f.Size + 1)  // Ensure null terminator is within bounds
+	{
+		m_pValue[j] = 0;  // Null-terminate the string
+	}
 	return m_pValue;
 }

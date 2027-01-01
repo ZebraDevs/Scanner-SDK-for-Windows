@@ -22,25 +22,36 @@ namespace Scanner_SDK_Sample_Application
         const int RTA_EVENT_INFO_LENGTH = 24;
         const int RTA_ALERT_INFO_LENGTH = 16;
 
+
         public Dictionary<int, List<string>> RtaEventMap = new Dictionary<int, List<string>>()
         {
-            {30012, new List<string>(){"Gifted Batt. Percentage","A value between 5% to 95% can be set", "A value between 5% to 95% can be set" }},
-            {38004, new List<string>(){"RTA scanner out of cradle", "A value between 5 mins to 600 mins can be set", "A value between 5 mins to 600 mins can be set" }},
-            {38001, new List<string>(){"RTA scanner idle", "A value between 5 mins to 600 mins can be set", "A value between 5 mins to 600 mins can be set" }},
-            {38003, new List<string>(){"RTA virtual tether alert", "Value cannot be modified", "Value cannot be modified" }},
-            {616, new List<string>(){"Config file", "Value cannot be modified", "Value cannot be modified" }},
+            {30012, new List<string>(){"Gifted battery percentage", "Value between 1% - 100% can be set", "Value between 1% - 100% can be set"}},
+            {38004, new List<string>(){"RTA scanner out of cradle", "Value between 5 - 600 min can be set", "Value between 5 - 600 min can be set" }},
+            {38001, new List<string>(){ "RTA scanner idle time", "Value between 5 - 600 min can be set", "Value between 5 - 600 min can be set" }},
+            {38003, new List<string>(){ "RTA virtual tether alert", "Value cannot be modified", "Value cannot be modified" }},
+            {616,   new List<string>(){ "Config file change", "Value cannot be modified", "Value cannot be modified" }},
+            {15251, new List<string>(){ "RTA scale display communication error","Value cannot be modified","Value cannot be modified" }},
+            {15241, new List<string>(){ "RTA scale calibration", "Value cannot be modified", "Value cannot be modified" }},
+            {15247, new List<string>(){ "RTA scale communication error", "Value cannot be modified", "Value cannot be modified" } },
+            {25015, new List<string>(){ "Charging error", "Value cannot be modified", "Value cannot be modified" } },
+            {38007, new List<string>(){ "Weight guard declined reading", "Value cannot be modified", "Value cannot be modified" } },
+            {38008, new List<string>(){ "Weight guard communication error", "Value cannot be modified", "Value cannot be modified" } },
+            {38009, new List<string>(){ "Weight guard health IR red level", "Value cannot be modified", "Value cannot be modified" } },
+            {38010, new List<string>(){ "Weight guard health IR orange level", "Value cannot be modified", "Value cannot be modified" } },
+            {38015, new List<string>(){ "Sensormatic EAS device detach", "Value cannot be modified", "Value cannot be modified" } }
+
         };
 
         public Dictionary<int, string> RtaStatType = new Dictionary<int, string>()
         {
             {1, "Count above max" },
-            {2, "State any" },
-            {7, "Value above max" },
-            {9, "Value below min" },
-            {11, "Out of cradle" },
-            {12, "In cradle" },
-            {13, "Alarm" },
-            {14, "Fault" }
+            {2, "Any state" },
+            {7, "Value above maximum" },
+            {9, "Value below minimum" },
+            {11, "Value off cradle" },
+            {12, "Value in cradle" },
+            {13, "Event alarm" },
+            {14, "Event fault" }
         };
 
         public Dictionary<int, string> RtaState = new Dictionary<int, string>()
@@ -92,7 +103,7 @@ namespace Scanner_SDK_Sample_Application
                                 (Scanner.SCANNER_SSI_BT == strScannerType) ||
                                 (Scanner.CAMERA_UVC == strScannerType) ||
                                 (Scanner.TAG_SCANNER_HIDKB == strScannerType) ||
-                                (Scanner.SCANNER_PRODUCE == strScannerType) ||
+                                (Scanner.SCANNER_VDI == strScannerType) ||
                                 (Scanner.SCANNER_SSI_IP == strScannerType)))//n = xmlRead.AttributeCount;
                             {
                                 if (arScanner.GetLength(0) > nIndex)
@@ -623,7 +634,7 @@ namespace Scanner_SDK_Sample_Application
             }
         }
 
-        public void ReadXmlString_FW(string strXml, out int nMax, out int nProgress, out string sStatus, out string csScannerID)
+        public void ReadXmlString_FW_CL(string strXml, out int nMax, out int nProgress, out string sStatus, out string csScannerID)
         {
             nMax = 0;
             nProgress = 0;

@@ -40,9 +40,8 @@ namespace Scanner_SDK_Sample_Application
         private Dictionary<string, string> HostModes;
 
         /// <summary>
-        /// Hostmode having the combo values
+        /// Populates the HostModes dictionary with the supported USB host mode names and their identifiers.
         /// </summary>
-
         private void CreateHostModeInstance()
         {
             HostModes = new Dictionary<string, string>();
@@ -57,10 +56,10 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// Assigning the combo values to the corresponding combo based on sorting
+        /// Returns the list of supported USB host modes.
         /// </summary>
-        /// <param name="sort">True/False</param>
-        /// <returns>Hostmode values</returns>
+        /// <param name="sort">When true, the list is sorted ascending by host mode number.</param>
+        /// <returns>List of host mode display name / identifier pairs.</returns>
 
         public List<KeyValuePair<string, string>> GetHostModes(bool sort = false)
         {
@@ -72,12 +71,12 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// Generate the LED Xml Format
+        /// Builds the inArgs XML string for an LED on/off command.
         /// </summary>
-        /// <param name="inXml">GetScanneronlyxml()</param>
-        /// <param name="isOn">True/false</param>
-        /// <param name="LedIndex">Combo value</param>
-        /// <returns></returns>
+        /// <param name="inXml">Scanner ID XML fragment (e.g. from GetOnlyScannerIDXml()).</param>
+        /// <param name="isOn">True to turn the LED on; false to turn the LED off.</param>
+        /// <param name="LedIndex">Zero-based LED index (0 = green, 1 = yellow, 2 = red).</param>
+        /// <returns>Formatted inArgs XML string for the LED command.</returns>
 
         public string GetLedIDXml(string inXml, bool isOn, int LedIndex)
         {
@@ -108,11 +107,11 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// Generate the Beep Xml format
+        /// Builds the inArgs XML string for a beep command.
         /// </summary>
-        /// <param name="inXML">GetOnlyScannerXml()</param>
-        /// <param name="BeepIndex">Beep Combo value</param>
-        /// <returns></returns>
+        /// <param name="inXML">Scanner ID XML fragment (e.g. from GetOnlyScannerIDXml()).</param>
+        /// <param name="BeepIndex">Beep pattern index corresponding to the beep type selection.</param>
+        /// <returns>Formatted inArgs XML string for the beep command.</returns>
 
         public string GetBeepXml(string inXML, int BeepIndex)
         {
@@ -125,11 +124,11 @@ namespace Scanner_SDK_Sample_Application
                     "</inArgs>";
         }
         /// <summary>
-        /// Generate the PageMotor XML format
+        /// Builds the inArgs XML string for a pager motor action command.
         /// </summary>
-        /// <param name="inXml">GetOnlyScannerXml()</param>
-        /// <param name="pagerMotorDuration">PageMotor Duration</param>
-        /// <returns></returns>
+        /// <param name="inXml">Scanner ID XML fragment </param>
+        /// <param name="pagerMotorDuration">Duration value for the pager motor action (attribute 6033).</param>
+        /// <returns>Formatted inArgs XML string for the pager motor command.</returns>
         public string GetPageMotorXML(string inXml, string pagerMotorDuration)
         {
             return "<inArgs>" +

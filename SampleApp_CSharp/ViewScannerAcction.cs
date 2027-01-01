@@ -76,8 +76,10 @@ namespace Scanner_SDK_Sample_Application
         /// <param name="isOn">ON/OFF</param>
         public void PerformLEDAction(bool isOn)
         {
-            /*LEDs can be controlled with SET action command (RSM Action attribute) as well however currently some scanners like CS4070 does not support RSM action attributes.
-             Following commented code segment can be used to control LEDs of other scanners*/
+            /*
+             * LEDs are controlled via DEVICE_LED_ON/DEVICE_LED_OFF for scanners that do not support
+             * RSM action attributes (e.g. PL3300). For all other scanners, SET_ACTION is used instead.
+             */
             bool isCS4070 = false;
             if (IsScannerConnected())
             {

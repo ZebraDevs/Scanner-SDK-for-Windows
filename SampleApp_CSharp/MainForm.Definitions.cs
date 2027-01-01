@@ -30,14 +30,13 @@ namespace Scanner_SDK_Sample_Application
         // Total number of scanner types
         public const short TOTAL_SCANNER_TYPES = CAMERA_TYPES_UVC;
 
-        //as in RMD_CMD_OPCODE_T of FUD_RMDTypes.h //
+        // Attribute opcodes (as defined in the CoreScanner)
         const int ATTR_GETALL = 0x01;
         const int ATTR_GET = 0x02;
         const int ATTR_GETNEXT = 0x03;
         const int ATTR_GETOFFSET = 0x04;
         const int ATTR_SET = 0x05;
         const int ATTR_STORE = 0x06;
-        // end of RMD_CMD_OPCODE_T //
 
         const int SUBSCRIBE_BARCODE = 1;
         const int SUBSCRIBE_IMAGE = 2;
@@ -61,7 +60,7 @@ namespace Scanner_SDK_Sample_Application
 
         //for WM_DEVICE_NOTIFICATION//
         const int SCANNER_ATTACHED = 0;
-        const int SCANNER_DETTACHED = 1;
+        const int SCANNER_DETACHED = 1;
 
         // Scanner Notification Event Types
 
@@ -80,29 +79,31 @@ namespace Scanner_SDK_Sample_Application
         const int SCANNER_UF_SESS_END = 15; // Triggered when flash download session ends 
 
         const int SCANNER_UF_STATUS = 16; // Triggered when update error or status
-        //------FW------------------//
-
+        // Load configuration events
+        const int CONFIG_LOAD_START = 17;
+        const int CONFIG_LOAD_PROGRESS = 18;
+        const int CONFIG_LOAD_END = 19;
 
         const int MAX_NUM_DEVICES = 255; /* Maximum number of scanners to be connected*/
 
         const int MAX_BUFF_SIZE = 1024;
         const int MAX_PARAM_LEN = 2; /* Maximum number of bytes per parameter     */
-        const uint MAX_SERIALNO_LEN = 255; /* Maximum number of bytes for serail number */
+        const uint MAX_SERIALNO_LEN = 255; /* Maximum number of bytes for serial number */
 
         const ushort PARAM_USE_HID = 1004;
         const ushort PARAM_USE_HID_OLD = 122;
         const ushort PARAM_CLEAR_MEMORY = 806;
-        const ushort BMP_FILE_SELECTION = 0x0003; /* models. Please refer scanner PRGs for     */
-        const ushort TIFF_FILE_SELECTION = 0x0004; /* more information on scanner parameters.   */
+        const ushort BMP_FILE_SELECTION = 0x0003;  /* BMP image file type selection. Refer to the scanner PRG for parameter details. */
+        const ushort TIFF_FILE_SELECTION = 0x0004; /* TIFF image file type selection. Refer to the scanner PRG for parameter details. */
         const ushort JPEG_FILE_SELECTION = 0x0001;
-        const int PARAM_PERSISTANCE_ON = 0x0001; /* Parameters persistance on */
-        const int PARAM_PERSISTANCE_OFF = 0x0000; /* Parameters persistance off */
+        const int PARAM_PERSISTANCE_ON = 0x0001;  /* Parameters persistence on */
+        const int PARAM_PERSISTANCE_OFF = 0x0000; /* Parameters persistence off */
       
         //****** CORESCANNER PROTOCOL ******//
         const int GET_VERSION = 1000;
         const int REGISTER_FOR_EVENTS = 1001;
         const int UNREGISTER_FOR_EVENTS = 1002;
-        const int GET_PAIRING_BARCODE = 1005; // Get  Blue tooth scanner pairing bar code
+        const int GET_PAIRING_BARCODE = 1005; // Get Bluetooth scanner pairing barcode
         const int CLAIM_DEVICE = 1500;
         const int RELEASE_DEVICE = 1501;
         const int ABORT_MACROPDF = 2000;
@@ -129,6 +130,7 @@ namespace Scanner_SDK_Sample_Application
         const int UPDATE_ATTRIB_META_FILE = 5015;
         const int UPDATE_FIRMWARE = 5016;
         const int UPDATE_FIRMWARE_FROM_PLUGIN = 5017;
+        const int LOAD_CONFIGURATION = 5020;
         const int UPDATE_DECODE_TONE = 5050;
         const int ERASE_DECODE_TONE = 5051;
         const int UPDATE_ELECTRIC_FENCE_CUSTOM_TONE = 5052;
@@ -137,16 +139,15 @@ namespace Scanner_SDK_Sample_Application
 
         //RTA Event Configuration OpCodes
         public const int RTA_GET_SUPPORTED = 5500;
-        public const int RTA_REGISTER = 5501;
         public const int RTA_UNREGISTER = 5502;
         public const int RTA_GET_EVENT_STATUS = 5503; 
         public const int RTA_SET_EVENT_STATUS = 5504;
         public const int RTA_SUSPEND = 5505;
         public const int RTA_GETSTATE = 5506;
 
-        const int KEYBOARD_EMULATOR_ENABLE = 6300; //6300
-        const int KEYBOARD_EMULATOR_SET_LOCALE = 6301; //6301
-        const int KEYBOARD_EMULATOR_GET_CONFIG = 6302; //6302
+        const int KEYBOARD_EMULATOR_ENABLE = 6300;
+        const int KEYBOARD_EMULATOR_SET_LOCALE = 6301;
+        const int KEYBOARD_EMULATOR_GET_CONFIG = 6302;
 
         const int CONFIGURE_DADF = 6400;
         const int RESET_DADF = 6401;
@@ -202,7 +203,9 @@ namespace Scanner_SDK_Sample_Application
         public const int RtaStatOverMax = 7;
         public const int RtaStatBelowMin = 9;
         public const string EventPrefix = "Event: ";
-        public const string StatPrefix = "Stat: "; 
+        public const string StatPrefix = "Stat: ";
+
+
 
 
 
@@ -394,11 +397,11 @@ namespace Scanner_SDK_Sample_Application
         public enum RSMDataTypes
         {
             /// <summary>
-            /// Byte – unsigned char
+            /// Byte - unsigned char
             /// </summary>
             B,
             /// <summary>
-            /// Char – signed byte
+            /// Char - signed byte
             /// </summary>
             C,
             /// <summary>
@@ -406,19 +409,19 @@ namespace Scanner_SDK_Sample_Application
             /// </summary>
             F,
             /// <summary>
-            /// WORD – short unsigned integer (16 bits)
+            /// WORD - short unsigned integer (16 bits)
             /// </summary>
             W,
             /// <summary>
-            /// SWORD – short signed integer (16 bits)
+            /// SWORD - short signed integer (16 bits)
             /// </summary>
             I,
             /// <summary>
-            /// DWORD – long unsigned integer (32 bits)
+            /// DWORD - long unsigned integer (32 bits)
             /// </summary>
             D,
             /// <summary>
-            /// SDWORD – long signed integer (32 bits)
+            /// SDWORD - long signed integer (32 bits)
             /// </summary>
             L,
             /// <summary>

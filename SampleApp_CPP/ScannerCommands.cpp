@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-*  �2020 Zebra Technologies Corp. and/or its affiliates.
+*  ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 // ScannerCommands.cpp : implementation file
@@ -62,6 +62,12 @@ long CScannerCommands::cmdCreateInstance(void)
         ScannerEventSinkUnknown = ScannerEventSink->GetIDispatch(FALSE);
         //Advice or make a connection
         BOOL stat = AfxConnectionAdvise(ScannerInterface, DIID__ICoreScannerEvents, ScannerEventSinkUnknown, TRUE, &m_dwCookie);
+        
+        if (!stat)
+        {
+            delete ScannerEventSink;
+            ScannerEventSink = nullptr;
+        }
     }
     m_pThis = this;
     return hr;
@@ -84,9 +90,8 @@ void CScannerCommands::cmdDestroyInstance()
         {
             if(m_dwCookie != 0 && ScannerEventSink)
             {
-                BOOL stat = AfxConnectionUnadvise(ScannerInterface, DIID__ICoreScannerEvents, ScannerEventSinkUnknown, TRUE, m_dwCookie);
-                ScannerEventSink = NULL;
-                ScannerEventSink = 0;
+                BOOL stat = AfxConnectionUnadvise(ScannerInterface, DIID__ICoreScannerEvents, ScannerEventSinkUnknown, TRUE, m_dwCookie);                
+                ScannerEventSink = nullptr;
                 m_dwCookie = 0;
             }
             ScannerInterface->Release();
@@ -146,7 +151,6 @@ long CScannerCommands::cmdDiscover(BSTR * outXml,long *Status)
     pSA = SafeArrayCreate(VT_I2, 1, bound);
 
     hr = ScannerInterface->GetScanners(&NumScan,pSA,outXml,Status);
-    ////OutputDebugStringW(*outXml);
     return hr;
 }
 
@@ -168,7 +172,7 @@ long CScannerCommands::cmdAimOn(wstring ScannerID,int Async,long *Status)
     inXml.append(ScannerID);
     inXml.append(L"</scannerID></inArgs>");
     CComBSTR input = inXml.c_str();
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
 
     return Execute(DEVICE_AIM_ON, &input, &outXml, Async, Status);
 }
@@ -180,7 +184,7 @@ long CScannerCommands::cmdAimOff(wstring ScannerID,int Async,long *Status)
     inXml.append(ScannerID);
     inXml.append(L"</scannerID></inArgs>");
     CComBSTR input = inXml.c_str();
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
 
     return Execute(DEVICE_AIM_OFF, &input, &outXml, Async, Status);
 }
@@ -235,7 +239,7 @@ long CScannerCommands::cmdGetScanCapa(wstring ScannerID,BSTR * outXml,int Async,
     return Execute(DEVICE_GET_SCANNER_CAPABILITIES, &input, outXml, Async, Status);
 }
 
-long CScannerCommands::cmdSwitchHostMode(wstring ScannerID, wstring HostMode, wstring SilentSwitch, wstring PermanantChange, int Async, long *Status)
+long CScannerCommands::cmdSwitchHostMode(wstring ScannerID, wstring HostMode, wstring SilentSwitch, wstring PermanentChange, int Async, long *Status)
 {
     HRESULT hr = S_FALSE;
     wstring inXml=L"<inArgs><scannerID>";
@@ -245,16 +249,16 @@ long CScannerCommands::cmdSwitchHostMode(wstring ScannerID, wstring HostMode, ws
     inXml.append(L"</arg-string><arg-bool>");
     inXml.append(SilentSwitch);
     inXml.append(L"</arg-bool><arg-bool>");
-    inXml.append(PermanantChange);
+    inXml.append(PermanentChange);
     inXml.append(L"</arg-bool></cmdArgs></inArgs>");
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
 
     CComBSTR input = inXml.c_str();
 
     return Execute(DEVICE_SWITCH_HOST_MODE, &input, &outXml, Async, Status);
 }
 
-long CScannerCommands::cmdSCdcSHostMode(wstring HostMode, wstring SilentSwitch, wstring PermanantChange, int Async, long *Status)
+long CScannerCommands::cmdSCdcSHostMode(wstring HostMode, wstring SilentSwitch, wstring PermanentChange, int Async, long *Status)
 {
     HRESULT hr = S_FALSE;
     wstring inXml = L"<inArgs>";
@@ -263,9 +267,9 @@ long CScannerCommands::cmdSCdcSHostMode(wstring HostMode, wstring SilentSwitch, 
     inXml.append(L"</arg-string><arg-bool>");
     inXml.append(SilentSwitch);
     inXml.append(L"</arg-bool><arg-bool>");
-    inXml.append(PermanantChange);
+    inXml.append(PermanentChange);
     inXml.append(L"</arg-bool></cmdArgs></inArgs>");
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
 
     CComBSTR input = inXml.c_str();
 
@@ -297,6 +301,25 @@ long CScannerCommands::cmdUpdateFW(wstring ScannerID,wstring FilePath,int Async,
         hr = Execute(DEVICE_UPDATE_FIRMWARE_FROM_PLUGIN, &input, &outXml, Async, Status);
     else
         hr = Execute(DEVICE_UPDATE_FIRMWARE, &input, &outXml, Async, Status);
+
+    return hr;
+}
+
+
+long CScannerCommands::cmdUploadConfig(wstring ScannerID, wstring FilePath, int Async, long* Status)
+{
+    HRESULT hr = S_FALSE;
+
+    wstring inXml = L"<inArgs><scannerID>";
+    inXml.append(ScannerID);
+    inXml.append(L"</scannerID><cmdArgs><arg-string>");
+    inXml.append(FilePath);
+    inXml.append(L"</arg-string></cmdArgs></inArgs>");
+    BSTR outXml;
+
+    CComBSTR input = inXml.c_str();
+
+    hr = Execute(LOAD_CONFIGURATION, &input, &outXml, Async, Status);
 
     return hr;
 }
@@ -547,7 +570,7 @@ long CScannerCommands::cmdPagerMotor(wstring ScannerID, wstring duration, int As
 
 long CScannerCommands::cmdBeep(wstring ScannerID,wstring BeepCode,int Async,long *Status)
 {
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
     wstring inXml=L"<inArgs><scannerID>";
     inXml.append(ScannerID);
     inXml.append(L"</scannerID><cmdArgs><arg-int>");
@@ -559,7 +582,7 @@ long CScannerCommands::cmdBeep(wstring ScannerID,wstring BeepCode,int Async,long
 
 #if 0
     BSTR outXml;
-    wstring inXml=L"<inArgs><scannerID>";
+    wstring inXml = L"<inArgs><scannerID>";
     inXml.append(ScannerID);
     inXml.append(L"</scannerID><cmdArgs><arg-xml><attrib_list><attribute><id>6000</id><datatype>X</datatype><value>");
     inXml.append(BeepCode);
@@ -662,7 +685,7 @@ long CScannerCommands::cmdSet(wstring ScannerID,wstring AttribList,int Async,lon
     inXml.append(L"</scannerID><cmdArgs><arg-xml><attrib_list>");
     inXml.append(AttribList);
     inXml.append(L"</attrib_list></arg-xml></cmdArgs></inArgs>");
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
     CComBSTR input = inXml.c_str();
 
     return Execute(RSM_ATTR_SET, &input, &outXml, Async, Status);
@@ -678,7 +701,7 @@ long CScannerCommands::cmdStore(wstring ScannerID,wstring AttribList,int Async,l
     inXml.append(L"</scannerID><cmdArgs><arg-xml><attrib_list>");
     inXml.append(AttribList);
     inXml.append(L"</attrib_list></arg-xml></cmdArgs></inArgs>");
-    BSTR outXml;
+    CComBSTR outXml = nullptr;
     CComBSTR input = inXml.c_str();
 
     return Execute(RSM_ATTR_STORE, &input, &outXml, Async, Status);
@@ -869,7 +892,7 @@ long CScannerCommands::cmdZeroScale(wstring ScannerID,int Async, long *Status)
     return Execute(SCALE_ZERO_SCALE, &input, &outXml, Async, Status);
 }
 
-long CScannerCommands::cmdRestScale(wstring ScannerID,int Async, long *Status)
+long CScannerCommands::cmdResetScale(wstring ScannerID,int Async, long *Status)
 {
     BSTR outXml;
     wstring inXml=L"<inArgs><scannerID>";
@@ -1047,30 +1070,4 @@ long CScannerCommands::cmdGetSupportedRTAEvents(wstring ScannerID, BSTR* outXml,
     CComBSTR input = inXml.c_str();
 
     return Execute(RTA_GET_SUPPORTED, &input, outXml, 0, Status);
-}
-
-long CScannerCommands::cmdRegisterRTAEvents(wstring ScannerID, long* Status, vector<vector<wstring>> eventDetailsList)
-{
-    HRESULT hr = S_FALSE;
-    BSTR outXml;
-    wstring inXml = L"<inArgs><scannerID>";
-    inXml.append(ScannerID);
-    inXml.append(L"</scannerID><cmdArgs><arg-xml><rtaevent_list>");
-
-    for (const auto& eventDetails : eventDetailsList)
-    {
-        inXml.append(L"<rtaevent>")
-            .append(L"<id>").append(eventDetails[0]).append(L"</id>")
-            .append(L"<stat>").append(eventDetails[1]).append(L"</stat>")
-            .append(L"<onlimit>").append(eventDetails[2]).append(L"</onlimit>")
-            .append(L"<offlimit>").append(eventDetails[3]).append(L"</offlimit>")
-            .append(L"</rtaevent>");
-    }
-
-    // Complete the XML
-    inXml.append(L"</rtaevent_list></arg-xml></cmdArgs></inArgs>");
-
-    // Convert the XML string to CComBSTR
-    CComBSTR input = inXml.c_str();
-    return Execute(RTA_REGISTER_EVENTS, &input, &outXml, 0, Status);
 }

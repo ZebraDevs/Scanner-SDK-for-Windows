@@ -30,10 +30,7 @@ namespace Scanner_SDK_Sample_Application
             {
                 progressBarFWUpdate.Value = 0;
 
-                byte[] filePath = new byte[1024];
-                filePath = (new ASCIIEncoding()).GetBytes(txtFWFile.Text);
-
-                if (txtFWFile.Text.CompareTo("") == 1) // To select correct firmware file
+                if (!string.IsNullOrEmpty(txtFWFile.Text)) // To select correct firmware file
                 {
                     this.UpdateFWThreadFunction();
                 }
@@ -51,6 +48,51 @@ namespace Scanner_SDK_Sample_Application
                 ExecuteActionCommand(ABORT_UPDATE_FIRMWARE, "ABORT_UPDATE_FIRMWARE");
             }
         }
+
+        #region Load Configuration to Scanner
+
+        private void PerformCLBrowseClick(object sender, EventArgs e)
+        {
+            if (openFileDialogConfig.ShowDialog() == DialogResult.OK)
+            {
+                txtConfigFile.Text = openFileDialogConfig.FileName;
+                progressBarConfigLoading.Value = 0;
+            }
+        }
+        private void PerformConfigFileUploadClick(object sender, EventArgs e)
+        {            
+            if (IsScannerConnected())
+            {
+                progressBarConfigLoading.Value = 0;
+
+                if (!string.IsNullOrEmpty(txtConfigFile.Text))
+                {
+                    this.UpdateCLThreadFunction();
+                }
+                else
+                {
+                    MessageBox.Show("Please browse the correct configuration file before loading.", APP_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+        /// <summary>
+        /// Sends Load_Configuration. Config Loading thread function
+        /// </summary>
+        private void UpdateCLThreadFunction()
+        {
+            if (txtConfigFile.Text == "")
+            {
+                MessageBox.Show("Please select a configuration file", APP_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string inXml = GetInXmlForAdvancedTab(txtConfigFile.Text);
+            int opCode = LOAD_CONFIGURATION;
+
+            Thread thread = new Thread(() => ExecuteActionCommandOffline(opCode, "LOAD_CONFIGURATION", inXml));
+            thread.Start();
+        }
+
+        #endregion
 
         private void PerformWavFileBrowseClick(object sender, EventArgs e)
         {
@@ -106,7 +148,7 @@ namespace Scanner_SDK_Sample_Application
         /// </summary>
         private void UpdateFWThreadFunction()
         {
-            if ("" == txtFWFile.Text)
+            if (txtFWFile.Text == "")
             {
                 MessageBox.Show("Please select a Firmware update file", APP_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;

@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #include "stdafx.h"
@@ -29,7 +29,6 @@ void CBarcodeDlg::DoDataExchange(CDataExchange* pDX)
 
     DDX_Control(pDX, IDC_EDIT2, txtDecodedData);
     DDX_Control(pDX, IDC_EDIT3, txtSymbology);
-    //DDX_Control(pDX, IDC_EXPLORER1, m_EmbeddedBrowser);
     DDX_Control(pDX, IDC_ENABLELANG, m_chkEnableLocaleSelection);
     DDX_Control(pDX, IDC_DRIVERADF, m_chkDriverADF);
     DDX_Control(pDX, IDC_CMBLANG, m_cmbSelectLocale);
@@ -120,7 +119,7 @@ LPCTSTR CBarcodeDlg::GetSymbology(int Code)
         return (_T("DUTCH POSTAL"));
     case ST_MAXICODE:
         return (_T("MAXICODE"));
-    case ST_CANADIN_POSTAL:
+    case ST_CANADIAN_POSTAL:
         return (_T("CANADIAN POSTAL"));
     case ST_UK_POSTAL:
         return (_T("UK POSTAL"));
@@ -138,7 +137,7 @@ LPCTSTR CBarcodeDlg::GetSymbology(int Code)
         return (_T("DISTANCE"));
     case ST_RSS14:
         return (_T("GS1 DATABAR"));
-    case ST_RSS_LIMITET:
+    case ST_RSS_LIMITED:
         return (_T("GS1 DATABAR LIMITED"));
     case ST_RSS_EXPANDED:
         return (_T("GS1 DATABAR EXPANDED"));
@@ -203,7 +202,7 @@ LPCTSTR CBarcodeDlg::GetSymbology(int Code)
     case ST_CCB_UPCE:
         return (_T("CCB UPC-E"));
     case ST_SIGNATURE_CAPTURE:
-        return (_T("SIGNATURE CAPTUREE"));
+        return (_T("SIGNATURE CAPTURE"));
     case ST_MOA:
         return (_T("MOA"));
     case ST_PDF417_PARAMETER:
@@ -258,6 +257,8 @@ LPCTSTR CBarcodeDlg::GetSymbology(int Code)
         return (_T("GRID MATRIX"));
     case BT_UDI_CODE:
         return (_T("UDI CODE"));
+    case ST_RMQR:
+        return (_T("rMQR"));
     default:
         return (_T(""));
     }
@@ -316,6 +317,8 @@ void CBarcodeDlg::SetLocaleConfigInfo()
     m_cmbSelectLocale.SetItemData(m_cmbSelectLocale.AddString(L"DEFAULT"), DEFAULT);
     m_cmbSelectLocale.SetItemData(m_cmbSelectLocale.AddString(L"FRENCH"), FRENCH);
     m_cmbSelectLocale.SetItemData(m_cmbSelectLocale.AddString(L"ENGLISH"), ENGLISH);
+    m_cmbSelectLocale.SetItemData(m_cmbSelectLocale.AddString(L"ITALIAN"), ITALIAN);
+
     
     m_bDisableEvents = true;
     
@@ -375,7 +378,6 @@ HBRUSH CBarcodeDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 
 void CBarcodeDlg::OnClear()
 {
-    //m_EmbeddedBrowser.Navigate(_T("about:blank"), 0, 0, 0, 0);
     m_editBarcode.SetWindowText(L"");
     txtDecodedData.SetWindowTextW(_T(""));
     txtSymbology.SetWindowTextW(_T(""));
@@ -423,6 +425,9 @@ void CBarcodeDlg::OnCbnSelchangeCmblang()
         break;
     case FRENCH:
         LOG(status, "SET LANGUAGE FRENCH");
+        break;
+    case ITALIAN:
+        LOG(status, "SET LANGUAGE ITALIAN");
         break;
     }
 }

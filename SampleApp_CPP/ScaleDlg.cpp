@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 // ScaleDlg.cpp : implementation file
@@ -123,7 +123,7 @@ void CScaleDlg::OnBnClickedButtonZeroscale()
 			//SetGridIDs(outXml);
 		}
 	}
-	LOG(status, "SCALE_READ_WEIGHT")
+	LOG(status, "SCALE_ZERO_SCALE")
 }
 
 void CScaleDlg::OnBnClickedButtonScalereset()
@@ -133,7 +133,7 @@ void CScaleDlg::OnBnClickedButtonScalereset()
 	long status = 1;
 	CComBSTR outXml(L"");
 	//Issue the RSM command SCALE_SYSTEM_RESET.
-	if ( !SC->cmdRestScale(SelectedScannerID, Async, &status) )
+	if ( !SC->cmdResetScale(SelectedScannerID, Async, &status) )
 	{
 		if ( !Async )
 		{

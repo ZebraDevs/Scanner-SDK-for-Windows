@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #pragma once
@@ -66,6 +66,8 @@ public:
 			GlobalFree(m_hGlobal);
 	}
 
+	/// @brief Attaches the renderer to a CStatic control and prepares the GDI+ Graphics context.
+	/// @param ctrl Reference to the CStatic picture control to render into.
 	void Attach(CStatic &ctrl)
 	{
 		ctrl.GetClientRect(&m_rcStatic);
@@ -74,6 +76,10 @@ public:
 			m_State = false;
 	}
 
+	/// @brief Decodes and draws an image from a raw byte buffer into the attached control.
+	///        The image is scaled down to fit while preserving its aspect ratio.
+	/// @param MediaBuffer Pointer to the raw image byte buffer (e.g., JPEG or BMP data).
+	/// @param BufferSize  Size in bytes of MediaBuffer.
 	void Render(LPBYTE MediaBuffer, LONG BufferSize)
 	{
 		if(m_State)
@@ -93,13 +99,19 @@ public:
 			}
 			else
 			{
-				Status sta = m_pGraphics->DrawImage(pImage, 0, 0, m_rcStatic.Width(), m_rcStatic.Height());
+				double scaleFactor = min(((double)m_rcStatic.Width() / pImage->GetWidth()), ((double)m_rcStatic.Height() / pImage->GetHeight())); //scale down image 
+				int newWidth = pImage->GetWidth() * scaleFactor; //determine height and width without affecting aspect ratio
+				int newHeight = pImage->GetHeight() * scaleFactor;
+				int remainWidth = m_rcStatic.Width() - newWidth;// get reamining width and height to get the new starting point of the image to center in the bounding box
+				int remainHeight = m_rcStatic.Height() - newHeight;
+				Status sta = m_pGraphics->DrawImage(pImage, remainWidth / 2, remainHeight / 2, newWidth, newHeight);
 			}
 			
 			delete pImage;
 		}
 	}
 
+	/// @brief Clears the rendering surface by filling it with a solid white background.
 	void ClearImage()
 	{
 		Color cc(0xFF,0xFF,0xFF);
@@ -134,11 +146,21 @@ class CImageVideoDlg : public CDialog
 
 public:
 
+	/// @brief Constructs the CImageVideoDlg dialog.
+	/// @param pParent Pointer to the parent window; NULL if there is no parent.
 	CImageVideoDlg(CWnd* pParent = NULL);   
 	virtual ~CImageVideoDlg();
 
+	/// @brief Sets the ID of the currently selected scanner.
+	/// @param ScannerID Pointer to a wstring containing the scanner ID.
 	void SetScannerID(wstring * ScannerID);
+
+	/// @brief Configures synchronous or asynchronous command execution mode.
+	/// @param ParaAsync Pointer to an integer flag; non-zero enables asynchronous mode.
 	void SetAsync(int *ParaAsync);
+
+	/// @brief Enables or disables the Abort Transfer button.
+	/// @param bState TRUE to enable the button; FALSE to disable it.
 	void SetAbortFirmwareState(BOOL bState);
 
 
@@ -163,20 +185,53 @@ protected:
 	DECLARE_TAB_WINDOW(Image/Video)
 
 public:
+	/// @brief Sends a capture-image command to the selected scanner.
 	afx_msg void OnImage();
+
+	/// @brief Sends a capture-video command to the selected scanner.
 	afx_msg void OnVideo();
+
+	/// @brief Sends an abort-image-transfer command to stop an in-progress capture.
 	afx_msg void OnAbortTransfer();
+
+	/// @brief Selects JPEG as the capture image format.
 	afx_msg void OnSelectJPG();
+
+	/// @brief Selects TIFF as the capture image format.
 	afx_msg void OnSelectTIFF();
+
+	/// @brief Selects BMP as the capture image format.
 	afx_msg void OnSelectBMP();
+
+	/// @brief Enables the video viewfinder mode on the scanner.
 	afx_msg void OnSelectViewFinder();
+
+	/// @brief Opens a save-file dialog and writes the cached image to disk.
 	afx_msg void OnClickSaveImage();
+
+	/// @brief Switches the scanner back to standard barcode scanning mode.
 	afx_msg void OnClickSetBarcodeMode();
 
 public:
+	/// @brief Initializes dialog controls and state when the dialog is first shown.
+	/// @return TRUE if focus should be set automatically; FALSE if manually set.
 	virtual BOOL OnInitDialog();
+
+	/// @brief Custom control-color handler used for themed dialog background rendering.
+	/// @param pDC  Device context for the control being drawn.
+	/// @param pWnd Pointer to the control window.
+	/// @param nCtlColor Control type identifier.
+	/// @return Handle to the brush used to paint the control background.
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
+
+	/// @brief Renders a received image frame into the picture control.
+	/// @param MediaBuffer Pointer to the raw image byte buffer.
+	/// @param BufferSize  Size in bytes of MediaBuffer.
 	void OnImageCapture(LPBYTE MediaBuffer, LONG BufferSize);
+
+	/// @brief Renders a received video frame into the picture control.
+	/// @param MediaBuffer Pointer to the raw video frame byte buffer.
+	/// @param BufferSize  Size in bytes of MediaBuffer.
 	void OnVideoCapture(LPBYTE MediaBuffer, LONG BufferSize);
 
 private:

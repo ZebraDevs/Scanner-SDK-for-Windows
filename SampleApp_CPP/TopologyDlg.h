@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 #pragma once
@@ -29,32 +29,13 @@ public:
 	{
 	}
 
-	void CreateDeviceTree()
-	{
-		m_ResNames.SetSize(13);
-
-		m_ResNames[UNKNOWN_SCANNER_INDEX]	=  _T("Unknown"); 
-		m_ResNames[UNKNOWN_CRADLE_INDEX]	=  _T("UnknownC");
-		m_ResNames[CRADLE_INDEX]			=  _T("STB");
-		m_ResNames[3]						=  _T("LS2208");
-		m_ResNames[4]						=  _T("LS3408");
-		m_ResNames[5]						=  _T("DS9808");
-		m_ResNames[6]						=  _T("LS9203");
-		m_ResNames[7]						=  _T("LS4278");
-		m_ResNames[8]						=  _T("LS3008");
-		m_ResNames[9]						=  _T("LS3578");
-		m_ResNames[10]						=  _T("LS1203");
-		m_ResNames[11]						=  _T("DS6707");
-		m_ResNames[12]						=  _T("LS4208");
-		// SetSize on m_ResNames and Add other scanner models here
-		SetDeviceIcons();
-	}
-
-
+	/// @brief Inserts a device node at the given depth in the topology tree.
+	/// @param depth    One-based depth level; 1 inserts at the root.
+	/// @param LeafText Display text for the new node (typically scanner model or type).
 	void AddLeaf(int depth, LPCTSTR LeafText)
 	{
 		HTREEITEM hParent, hTreeNode;
-		int ImageIndex = GetDeviceImageIndex(LeafText);
+		int ImageIndex = 0; // Default image for all scanners.
 		
 		BOOL status = m_TreeMap.Lookup(depth - 1, hParent);
 		if(status == 0)
@@ -65,39 +46,19 @@ public:
 		else
 		{
 			hTreeNode = InsertItem(LeafText, ImageIndex, ImageIndex, hParent, TVI_LAST);
-			int x, y;
-			GetItemImage(hParent, x, y);
-			if((x == UNKNOWN_SCANNER_INDEX && y == UNKNOWN_SCANNER_INDEX) ||
-				(x == UNKNOWN_CRADLE_INDEX && y == UNKNOWN_CRADLE_INDEX))
-
-				SetItemImage(hParent, UNKNOWN_CRADLE_INDEX, UNKNOWN_CRADLE_INDEX);
-			else
-				SetItemImage(hParent, CRADLE_INDEX, CRADLE_INDEX);
+			SetItemImage(hParent, 0, 0);
 		}
 		m_TreeMap[depth] = hTreeNode;
 	}
 
+	/// @brief Loads device icons from the application resources and attaches them to the tree.
 	void SetDeviceIcons()
 	{
-		int Count = (int)m_ResNames.GetCount();
-		m_ImageList.Create(32, 32, ILC_COLOR32, 0, Count);
-		for(int i = 0; i < Count; ++i)
-		{
-			m_ImageList.Add(AfxGetApp()->LoadIcon(m_ResNames[i]));
-		}
+		m_ImageList.Create(32, 32, ILC_COLOR32, 0, 1);
+		HICON h = (HICON)::LoadImage(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDI_TOPOLOGY), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
+		m_ImageList.Add(h);
+		DestroyIcon(h);
 		SetImageList(&m_ImageList, TVSIL_NORMAL);
-	}
-
-	int GetDeviceImageIndex(LPCTSTR LeafText)
-	{
-		int count = (int) m_ResNames.GetCount();
-		CString leaf = LeafText;
-		for(int i = 0; i < count; ++i)
-		{
-			if( leaf.Find(m_ResNames[i]) != -1)
-				return i;
-		}
-		return UNKNOWN_SCANNER_INDEX;
 	}
 
 private:
@@ -105,8 +66,6 @@ private:
 	HTREEITEM m_hRoot;
 	CImageList m_ImageList;
 	CMap<int, int, HTREEITEM, HTREEITEM> m_TreeMap;
-	CStringArray m_ResNames;
-
 };
 
 
@@ -116,9 +75,13 @@ class CTopologyDlg : public CDialog
 	DECLARE_DYNAMIC(CTopologyDlg)
 
 public:
+	/// @brief Constructs the CTopologyDlg dialog.
+	/// @param pParent Pointer to the parent window; NULL if there is no parent.
 	CTopologyDlg(CWnd* pParent = NULL);   
 	virtual ~CTopologyDlg();
 
+	/// @brief Stores the topology XML string that will be parsed on dialog initialisation.
+	/// @param xml BSTR XML string returned by the GetDevTopology command.
 	void SetXML(BSTR xml)
 	{
 		m_XML = SysAllocString(xml);
@@ -131,11 +94,17 @@ protected:
 
 	DECLARE_MESSAGE_MAP()
 public:
+	/// @brief Initializes the tree control by parsing the stored topology XML.
+	/// @return TRUE if focus should be set automatically; FALSE if manually set.
 	virtual BOOL OnInitDialog();
 
 private:
 	CDeviceTree m_Tree;
 	BSTR m_XML;
+
+	/// @brief Handles the dialog close button to destroy the window.
 	afx_msg void OnClose();
+
+	/// @brief Parses the topology XML and populates the device tree control.
 	void Process();
 };

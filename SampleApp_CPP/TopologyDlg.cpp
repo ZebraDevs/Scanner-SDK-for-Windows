@@ -1,6 +1,6 @@
-/*******************************************************************************************
+﻿/*******************************************************************************************
 *
-* �2020 Zebra Technologies Corp. and/or its affiliates.
+* ©2026 Zebra Technologies Corp. and/or its affiliates.
 *
 ********************************************************************************************/
 // TopologyDlg.cpp : implementation file
@@ -41,7 +41,7 @@ BOOL CTopologyDlg::OnInitDialog()
 		return FALSE;
 	}
 	CDialog::OnInitDialog();
-	m_Tree.CreateDeviceTree();
+	m_Tree.SetDeviceIcons();
 	Process();
 	return TRUE;  
 }

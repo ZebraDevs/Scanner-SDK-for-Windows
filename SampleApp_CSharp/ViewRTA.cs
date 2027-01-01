@@ -120,45 +120,6 @@ namespace Scanner_SDK_Sample_Application
         }
 
         /// <summary>
-        /// Registers the list of RTA events configured in the UI
-        /// </summary>
-        /// <param name="eventList">List of RTA events to be registered</param>
-        public void RegisterRTAEvents(List<RtaEventDetails> eventList)
-        {
-            try
-            {
-                if (eventList != null && eventList.Count > 0)
-                {
-                    if (IsScannerConnected())
-                    {
-                        string outXML = String.Empty;
-                        int iStatus = STATUS_FALSE;
-                        string inXML = string.Empty;
-
-                        foreach (RtaEventDetails rtaEvent in eventList)
-                        {
-                            inXML += "<rtaevent>" +
-                                "<id>" + rtaEvent.Event + "</id>" +
-                                "<stat>" + rtaEvent.Stat + "</stat>" +
-                                "<onlimit>" + rtaEvent.OnLimit + "</onlimit>" +
-                                "<offlimit>" + rtaEvent.OffLimit + "</offlimit>" +
-                                "</rtaevent>";
-                        }
-
-                        inXML = GenerateOpCode_InXML(inXML);
-                        ExecCmd(RTA_REGISTER,ref inXML,out outXML, out iStatus);
-                        DisplayResult(iStatus, "RTA_REGISTER_EVENTS");
-
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-        }
-
-        /// <summary>
         /// Retrieves the RTA Alert Status
         /// </summary>
         /// <returns>Returns a list of RTA alert status details. </returns>
